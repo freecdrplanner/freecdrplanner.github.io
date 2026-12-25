@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free CDR Credits Planner</title>
+<meta name="claude:search" content="A planner app for registered dietitians and dietetic technicians working toward their CDR recertification credits (CPEUs). Users browse free podcast episodes and online courses, add them to a to-do list with a counter for credits and required ethics or health equity hours, tick them off, and get ready-to-copy entries for logging. Bright app with a yellow header, navy type, colored credit tiles and tabs.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e6e6e6,#262626);--soft:light-dark(#f4f4f4,#191919);--red:#e4002b;--ok:light-dark(#0a7d3b,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.lab{color:var(--mute);font-size:14px}
+.btn{min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);border:0;font-weight:700;cursor:pointer}
+.ghost{min-height:40px;padding:0 12px;border:1.5px solid var(--ink);background:none;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px">This planner needs JavaScript turned on in your browser.</p></noscript>
+
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-top:6px solid var(--ink);border-bottom:1px solid var(--line)}
+.bar1{display:flex;align-items:baseline;gap:12px;padding-top:12px}
+.free{display:inline-block;vertical-align:middle;font-size:12px;font-weight:800;font-stretch:100%;background:var(--ok);color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px}
+.bar1 h1{margin:0;font-stretch:112%;font-weight:800;font-size:20px;line-height:1.1;margin-right:auto}
+.score{font-stretch:112%;font-weight:800;font-size:28px;line-height:1}
+.score small{font-size:15px;color:var(--mute);font-weight:600}
+.prog{height:8px;background:var(--soft);margin:10px 0 8px}
+.prog{position:relative}.prog i{position:absolute;left:0;top:0;display:block;height:100%;width:0;background:var(--red);transition:width .4s}.prog i.pl{background:var(--red);opacity:.3}
+.stat{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:10px}
+.stat b{color:var(--ink)}
+@media(max-width:480px){.bar1{padding-top:8px}.bar1 h1{font-size:17px}.score{font-size:22px}.score small{font-size:13px}.stat{font-size:13px;gap:2px 12px;padding-bottom:6px}.savedline{display:none}.duel{display:none}
+main .srch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}main .srch input{grid-column:1/-1}main .srch select,main .srch .ehbtn{min-width:0;font-size:13px;padding:0 4px;min-height:40px}}
+.ok{color:var(--ok)!important}.no{color:var(--red)!important}
+.tabs{display:flex;border-top:1px solid var(--line)}
+.tabs a{flex:1;text-align:center;padding:12px 4px;min-height:44px;font-weight:700;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+</style>
+<header class="top">
+  <svg class="orange" viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="90" fill="#ff7a3d"/><circle cx="95" cy="95" r="78" fill="#ffe9c2"/><g fill="#ff9a5c"><path d="M95 88 L74 32 Q95 18 116 32 Z" transform="rotate(0 95 95)"/><path d="M95 88 L74 32 Q95 18 116 32 Z" transform="rotate(60 95 95)"/><path d="M95 88 L74 32 Q95 18 116 32 Z" transform="rotate(120 95 95)"/><path d="M95 88 L74 32 Q95 18 116 32 Z" transform="rotate(180 95 95)"/><path d="M95 88 L74 32 Q95 18 116 32 Z" transform="rotate(240 95 95)"/><path d="M95 88 L74 32 Q95 18 116 32 Z" transform="rotate(300 95 95)"/></g></svg>
+  <div class="wrap">
+    <div class="bar1"><h1>CDR Credits Planner <span class="free">All free</span></h1><div class="score"><span id="done">0</span><small> / <span id="goal">50</span> CPEU · <span id="credl">DTR</span></small></div></div>
+    <div class="prog"><i id="plan" class="pl"></i><i id="fill"></i></div>
+    <div class="stat"><span><b id="left">0</b> CPEU completed</span><span><b id="listed">0</b> on your list</span><span id="eth" class="no">Ethics/equity: not yet</span><span id="due" class="duel">Due May 31</span><span class="savedline">✓ Saved automatically</span></div>
+  </div>
+  <nav class="tabs wrap" aria-label="Sections"><a href="#plan" data-v="plan">Courses</a><a href="#guide" data-v="guide">How it works</a><a href="#settings" data-v="settings">Save</a></nav>
+</header>
+
+<style>
+main{padding:16px 0 48px}
+[hidden]{display:none!important}
+[data-view]{display:none}[data-view].on{display:block}
+.next{background:var(--ink);color:var(--bg);padding:16px;margin-bottom:14px}
+.next .k{font-size:13px;opacity:.7}
+.next .t{font-stretch:112%;font-weight:800;font-size:22px;line-height:1.15;margin:4px 0 10px}
+.next .links{display:flex;flex-wrap:wrap;gap:8px}
+.next .ghost{border-color:var(--bg);color:var(--bg)}
+.next .alert{color:#ffb3c1;font-weight:700;font-size:14px;margin-bottom:10px}
+.setup{border:2px solid var(--ink);padding:16px;margin-bottom:14px}
+.setup h2{font-stretch:112%;font-weight:800;font-size:24px;margin:0}
+.q{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.qn{font-stretch:112%;font-weight:800;font-size:22px;color:var(--red);line-height:1.2}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.big2 button{min-height:64px;border:2px solid var(--ink);background:none;font-stretch:112%;font-weight:800;font-size:22px;cursor:pointer;display:grid;place-content:center;line-height:1.1}
+.big2 small{font-size:13px;font-weight:500;font-stretch:100%;color:var(--mute)}
+.big2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.big2 button[aria-pressed=true] small{color:inherit;opacity:.75}
+.setup .big2 button{min-height:52px;font-size:20px}
+.cnt{display:grid;gap:10px}
+.cnt .k{font-size:13px;opacity:.75}
+.cnt .big{font-stretch:112%;font-weight:800;font-size:26px;line-height:1}
+.cnt .bar{height:8px;background:rgba(255,255,255,.2);margin-top:6px;position:relative}
+.cnt .bar i{position:absolute;inset:0 auto 0 0;background:#fff}.cnt .bar b{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.req div{border:1.5px solid rgba(255,255,255,.35);padding:8px 10px;font-size:14px}
+.req .y{border-color:#7ee2a8}.req .y b{color:#7ee2a8}.req .n b{color:#ffb3c1}
+.cnt .verdict{font-weight:700}
+.cnt{gap:8px!important}.cnt .of{font-size:15px;font-weight:500;opacity:.7;font-stretch:100%}
+.cnt .bar{height:10px!important;border-radius:5px;overflow:hidden;background:color-mix(in srgb,currentColor 14%,transparent)!important;margin-top:8px}
+.cnt .bar i{background:var(--red)!important;opacity:.4}.cnt .bar b{background:var(--red)!important}
+.cnt .ends1{font-size:14px;opacity:.85;margin-top:6px}
+.cnt .ehl{font-size:14px;font-weight:600}.cnt .no3{color:var(--red)}.cnt .ok3{color:#2e9e5b;opacity:1}.cnt .verdict:empty{display:none}
+.addp{border:2px solid var(--ink);border-top:0;padding:14px;margin:-14px 0 14px}
+.addp form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.addp input[type=text],.addp input[type=number]{min-height:44px;padding:0 10px;border:1.5px solid var(--line);background:var(--bg)}
+.addp #nt{flex:1 1 220px}.addp #nc{width:100px}
+.linkbtn{background:none;border:0;padding:4px 0;color:inherit;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+.cnt .ghost{border-color:var(--bg);color:var(--bg)}
+.add{min-height:36px;min-width:64px;padding:0 10px;border:1.5px solid var(--ink);background:none;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.add[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#smini{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#smini span{font-size:14px}
+#smini b{font-stretch:112%}
+.pers{border:1.5px solid var(--line);margin-bottom:12px}
+.pers summary{cursor:pointer;padding:12px 14px;min-height:44px;font-weight:700;display:flex;gap:8px;align-items:center}
+.pers summary span{font-weight:400;color:var(--mute);font-size:14px;margin-left:auto;text-align:right}
+.pers .in{padding:0 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chips button{min-height:40px;padding:0 14px;border:1.5px solid var(--ink);background:none;font-weight:600;font-size:14px;cursor:pointer;border-radius:20px}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.srch{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.srch input{flex:1 1 240px;min-height:44px;padding:0 12px;border:2px solid var(--ink);background:var(--bg)}
+.srch select{flex:1 1 180px;min-height:44px;padding:0 10px;border:2px solid var(--ink);background:var(--bg)}
+.ehbtn{flex:1 1 160px;min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.ehbtn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.ehbtn[aria-pressed=true]::before{content:'\2713  '}
+.filt{display:flex;gap:8px;align-items:center;margin:6px 0 8px;flex-wrap:wrap}
+.filt .chips{margin:0}
+.note{font-size:13px;color:var(--mute);margin:0 0 8px}
+.mysteps{border:1.5px solid var(--ink);margin-bottom:14px}
+.mysteps summary{cursor:pointer;padding:12px 14px;min-height:52px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none;background:var(--soft)}
+.mysteps summary::-webkit-details-marker{display:none}
+.mysteps summary:hover{background:var(--line)}
+.mysteps summary span{margin-left:auto;font-size:14px;color:var(--mute)}
+.mysteps .opn{font-style:normal;font-weight:700;font-size:13px;border:1.5px solid var(--ink);border-radius:20px;padding:6px 12px;background:var(--bg);white-space:nowrap}
+.mysteps .opn::after{content:'Show steps ▾'}
+.mysteps[open] .opn::after{content:'Hide ▴'}
+#stepsin{padding:0 14px 12px}
+.ms{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.ms input{width:22px;height:22px;accent-color:var(--red);margin:0}
+.ms b{display:block;font-size:15px}
+.ms .lab{margin:2px 0 0}
+.ms .ok2{color:#1a7f45;font-weight:700}
+.fhead{font-stretch:112%;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:12px 0 4px;border-bottom:1px solid var(--line)}
+.row.isfeat{background:var(--soft);border-left:4px solid var(--red);padding-left:6px}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.row{border-bottom:1px solid var(--line)}
+.rh{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto 36px;gap:8px;align-items:center;padding:8px 0}
+.chk{width:26px;height:26px;margin:9px;accent-color:var(--red);cursor:pointer}
+.t{font-weight:700;line-height:1.3}
+.row.isdone .rh .t{color:var(--mute);text-decoration:line-through}
+.meta{font-size:13px;color:var(--mute);margin-top:2px}
+.meta .tag{color:var(--red);font-weight:700}
+.cp{font-stretch:112%;font-weight:800;font-size:20px;text-align:right}
+.tog{width:36px;height:44px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--mute)}
+.tog[aria-expanded=true]{transform:rotate(180deg)}
+.body{padding:0 0 14px 52px}
+.body .links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.how1{font-size:14px;color:var(--mute);margin:0 0 10px}
+.step{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:4px 0;cursor:pointer}
+.step input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.entry{margin:8px 0 4px;background:var(--soft);padding:8px 12px;border-left:4px solid var(--red)}
+.entry b{font-size:13px}
+.f{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:14px;border-top:1px solid var(--line)}
+.f>span:first-child{color:var(--mute)}
+.f input{min-height:36px;padding:0 8px;border:1.5px solid var(--line);background:var(--bg)}
+.cb{min-height:34px;padding:0 10px;border:1.5px solid var(--ink);background:none;font-size:13px;font-weight:700;cursor:pointer}
+.cb.okd{background:var(--ink);color:var(--bg)}
+.del{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0}
+.addc{margin-top:14px;border:1.5px solid var(--line)}
+.addc summary{cursor:pointer;padding:12px 14px;min-height:44px;font-weight:700}
+.addc form{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
+.addc input[type=text],.addc input[type=number]{min-height:44px;padding:0 10px;border:1.5px solid var(--line);background:var(--bg)}
+#nt{flex:1 1 220px}#nc{width:100px}
+@media(max-width:480px){.body{padding-left:0}.rh{gap:4px}.add{min-width:52px;padding:0 6px}.f{grid-template-columns:6.5em minmax(0,1fr) auto}}
+</style>
+<main class="wrap">
+<section data-view="plan">
+  <div class="setup" id="setup">
+    <p class="lab" style="margin:0 0 4px">Earn all your required CPEUs free and online, at your own pace. Linked directly, tracked here, ready to log in myCDR.</p>
+    <b>I'm a…</b>
+    <div class="big2"><button class="credbtn" data-c="dtr">DTR<small>needs 50 credits</small></button><button class="credbtn" data-c="rd">RD<small>needs 75 credits</small></button></div>
+  </div>
+  <div class="next" id="next"></div>
+  <details class="mysteps" id="mysteps"><summary><b>Your 3 myCDR steps</b><span id="stepsum"></span><em class="opn"></em></summary><div id="stepsin"></div></details>
+  <div class="filt">
+    <div class="chips" id="show"><button data-s="todo">To do <span id="ntodo"></span></button><button data-s="done">Done <span id="ndone"></span></button><button data-s="all">All</button></div>
+  </div>
+  <div class="srch">
+    <input type="search" id="q" placeholder="Search courses or topics, e.g. kidney, ethics, infant" aria-label="Search courses">
+    <select id="prov" aria-label="Provider"><option value="">All providers</option></select>
+    <select id="fmtf" aria-label="Format"><option value="">Any format</option><option value="podcast">Podcasts</option><option value="webinar">Webinars</option><option value="course">Courses</option></select>
+    <button type="button" id="ehf" class="ehbtn" aria-pressed="false" aria-label="Show only ethics or health equity courses">Ethics/equity</button>
+  </div>
+  <p class="note" id="plannote"></p>
+  <ul class="list" id="list"></ul>
+</section>
+
+<style>
+.gv h2{font-stretch:112%;font-weight:800;font-size:26px;line-height:1.1;margin:8px 0 6px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink);margin:14px 0 6px}
+.facts div{padding:12px 10px 12px 0;border-bottom:1px solid var(--line)}
+.facts div:nth-child(even){padding-left:12px;border-left:1px solid var(--line)}
+.facts b{display:block;font-stretch:112%;font-weight:800;font-size:28px;line-height:1;color:var(--red)}
+.facts span{font-size:14px;color:var(--mute)}
+.other{list-style:none;padding:0;margin:10px 0}.other li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.other b{display:block;color:var(--ink);font-size:15px}
+.steps{list-style:none;padding:0;margin:10px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);font-stretch:112%;font-weight:800;font-size:24px;color:var(--red);line-height:1.1}
+.steps b{display:block}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.qa p,.qa ul{margin:0 0 12px}
+.qa li{margin:3px 0}
+.prompt{background:var(--soft);padding:14px;margin-top:16px}
+.prompt code{display:block;font-family:inherit;font-size:15px;margin-bottom:10px}
+.fine{font-size:13px;color:var(--mute);margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
+</style>
+<section data-view="guide" class="gv">
+  <h2>How recertification works</h2>
+  <p class="lab">RDs and DTRs prove ongoing learning to CDR every five years.</p>
+  <div class="facts">
+    <div><b>5 years</b><span>per cycle, ending May 31</span></div>
+    <div><b>75 / 50</b><span>CPEUs for RDs / DTRs</span></div>
+    <div><b>1</b><span>ethics or health equity CPEU, part of the total</span></div>
+    <div><b>May 31</b><span>finish and submit in your final year</span></div>
+  </div>
+  <h2 style="margin-top:24px">Each credit, step by step</h2>
+  <ol class="steps">
+    <li><div><b>Add courses to To do</b>Tap All and add the courses you want until the counter says you’re covered.</div></li>
+    <li><div><b>Listen or watch</b>Podcasts play on Spotify. ANHI courses need a free account (choose Dietitian).</div></li>
+    <li><div><b>Pass the quiz yourself</b>Fill in your name, credential and CDR ID on the quiz page.</div></li>
+    <li><div><b>Tick it done here</b>Then follow its two steps: save the certificate, and log it.</div></li>
+    <li><div><b>Log it in myCDR</b>Copy the ready-made fields into Add an Activity, or ask Claude to do it (prompt below).</div></li>
+    <li><div><b>Submit at your total</b>Submit your Activity Log in myCDR and do the short self-assessment.</div></li>
+  </ol>
+  <h2 style="margin-top:24px">Questions</h2>
+  <div class="qa">
+    <details><summary>Can I earn all my credits here?</summary><p>Yes. Every course listed is CDR prior-approved self-study (activity type 741), which has no limit. RDs and DTRs can earn all their CPEUs here, including the ethics or health equity credit.</p></details>
+    <details><summary>What is a CPEU?</summary><p>A continuing professional education unit. Usually 1 CPEU equals 1 hour of approved learning. Each course here shows how many it's worth.</p></details>
+    <details><summary>What is myCDR?</summary><p>Your account on the Commission on Dietetic Registration's website (secure.eatright.org), where you see your cycle dates, record credits and submit them.</p></details>
+    <details><summary>What are the three steps in myCDR?</summary><ul><li><b>Learning Plan:</b> a short plan of what you want to learn, usually done at the start of your cycle.</li><li><b>Activity Log:</b> where you add each course you finish. This planner prepares those entries.</li><li><b>Self-Assessment:</b> a short reflection right after you submit your log.</li></ul></details>
+    <details><summary>What counts, and what doesn’t?</summary><p>Everything listed in this app counts. For CDR’s full rules on every other kind of activity, see <a href="https://cdrnet.org/cdr-cpe-activity-type-definitions" target="_blank" rel="noopener">CDR’s activity type definitions</a>. Finish everything by May 31 of your final year.</p></details>
+    <details><summary>What's the ethics or health equity credit?</summary><p>Everyone needs at least 1 CPEU on ethics or health equity per cycle. Qualifying courses are marked here. Tick the matching box when you log it in myCDR.</p></details>
+    <details><summary>Do I need to make accounts?</summary><p>Sometimes, but they're always free. Providers need your name for your certificate. Sound Bites podcasts need no account. ANHI needs one free account that covers all its courses. Others may ask for a free sign-up. Tip: use the same email for all of them and save your passwords in your phone's password manager.</p></details>
+    <details><summary>Do I need to keep my certificates?</summary><p>Yes. CDR randomly audits logs. Keep every certificate for at least two years after your cycle ends.</p></details>
+    <details><summary>Anything else?</summary><ul><li>Once submitted, your log can't be edited, so check it first.</li><li>Optional Midpoint Review: CDR checks your log early (RDs at 30 to 74 CPEUs, DTRs at 30 to 49), by November 30 of the year before your cycle ends.</li></ul></details>
+  </div>
+  <div class="prompt">
+    <code id="pt">Log my finished CDR credits in myCDR from these certificates and tick Ethics where it applies.</code>
+    <button class="btn" id="copy">Copy prompt for Claude</button>
+    <p class="lab" style="margin:8px 0 0">Attach your certificates and sign in to myCDR yourself; Claude fills in the forms.</p>
+  </div>
+  <div class="card legal" id="privacy">
+    <h2>Privacy</h2>
+    <ul class="plain">
+      <li>This app doesn’t ask for or collect your name, email or any other personal information.</li>
+      <li>Your progress is saved only in the browser on your own device. It isn’t sent to me or stored anywhere else.</li>
+      <li>Your backup code is yours. Only paste it on your own devices.</li>
+      <li>The page is hosted on GitHub Pages. GitHub may keep basic technical logs, like IP addresses, for security, under its own privacy statement.</li>
+      <li>Course links open other websites (Abbott, Spotify and others), which have their own terms and privacy policies.</li>
+    </ul>
+    <h2 style="margin-top:14px">Disclaimer</h2>
+    <ul class="plain">
+      <li>For information only, not professional or legal advice. CDR’s PDP Guide (cdrnet.org) is the final word.</li>
+      <li>Course details, CPEUs, dates and prices come from public sources and can change. Check each course’s own page.</li>
+      <li>You’re responsible for completing courses, keeping your certificates and your own recertification.</li>
+      <li>Independent free tool. Not sponsored by, affiliated with or endorsed by CDR, the Academy of Nutrition and Dietetics or any course provider.</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.hero{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start;border-color:var(--ok)}
+.tick{width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-content:center;font-size:24px;font-weight:800}
+.plain{margin:6px 0 4px;padding-left:20px}.plain li{margin:6px 0}
+.dev{border-top:1px solid var(--line)}.dev summary{cursor:pointer;padding:12px 0;min-height:44px;font-weight:700}
+.sv h2{font-stretch:112%;font-weight:800;font-size:22px;margin:8px 0 8px}
+.card{border:1.5px solid var(--line);padding:14px;margin-bottom:14px}
+.seg{display:inline-flex;border:2px solid var(--ink)}
+.seg button{background:none;border:0;padding:0 16px;min-height:44px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.brow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.brow input{flex:1 1 200px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);background:var(--bg)}
+</style>
+<section data-view="settings" class="sv">
+  <div class="card">
+    <h2>Save your progress</h2>
+    <p style="margin-top:0">Your list saves automatically on this device every time you tick or add something, even after you close the page. Your backup code is a spare copy: use it to move your list to another phone or computer, or to get it back if you ever clear your browser’s data.</p>
+    <div class="brow"><button class="btn" type="button" id="bcopy">Copy my backup code</button></div>
+    <div class="brow"><input id="bcode" placeholder="Paste your backup code here" aria-label="Backup code"><button class="ghost" type="button" id="brest">Restore</button></div>
+    <p class="lab" id="bmsg" role="status"></p>
+    <p class="lab" id="sync" style="margin:8px 0 0">Saved only on this device. Nothing is sent to anyone.</p>
+  </div>
+  <div class="card">
+    <h2>Put it on your phone or computer</h2>
+    <p class="lab" style="margin-top:0">Free, nothing to buy or download from an app store. You get an icon that opens the planner, always up to date.</p>
+    <details class="dev"><summary>iPhone or iPad</summary><ol class="plain"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></details>
+    <details class="dev"><summary>Android phone</summary><ol class="plain"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu in the top corner.</li><li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li></ol></details>
+    <details class="dev"><summary>Mac or Windows computer</summary><ol class="plain"><li>Open this page in <b>Chrome</b> or <b>Edge</b>.</li><li id="dinst">Click the <b>Install</b> icon in the address bar (or the menu, then <b>Install</b>).</li><li>The planner gets its own window and icon, like any other app.</li></ol>
+      <div class="brow" id="dbtnrow" hidden><button class="btn" type="button" id="dbtn">Install as desktop app</button></div>
+      <p class="lab">Or just bookmark this page in your browser.</p></details>
+  </div>
+  <p class="lab">Courses come from CDR’s official Free CPE Resources list (October 2026 update), the Sound Bites free CEU page and the ANHI catalog, checked December 2026. Every course is free. Expired courses are hidden automatically.</p>
+</section>
+</main>
+
+<style>
+/* DESIGN RULES. Read before changing anything. Full version: the artifact "CDR Planner design system".
+ 1. Bright look only, for everyone. No dark version.
+ 2. Colors, corners and tap size come from the variables below. No new hex values in rules.
+ 3. Reuse a component before making one: .btn, .add, .ghost, .linkbtn, #show (segmented), .big2 (choice), .srch, .row (course card), .next/.card (panel), .mysteps (fold-out), .facts, .steps, .chk/.step.
+ 4. One solid navy .btn per section; .add is the only repeated solid button. Everything else is .ghost, tonal or a text button.
+ 5. Color meaning: yellow = featured or selected filter, orange = ethics/equity, green = done, added or covered, lilac = ordinary, red words = notice this (not yet, To log, Ethics, Featured).
+ 6. Never color alone: always pair it with a word or a tick.
+ 7. Corners: controls --r-s, containers --r-m, badges and bars --r-full. Tap areas at least --tap.
+ 8. Text at least 4.5:1 contrast and 12px. Check 320, 390 and 1280 wide.
+ 9. Same thing, same word: To do, Done, Add, Added, Details, CPEU.
+10. Never change KEY or the saved fields: people would lose progress. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--r-s:10px;--r-m:14px;--r-full:99px;--tap:44px;--orange:#ffb48a;--lilac:#d9d6f5;--navy:#1b184f;--bg:#fff;--ink:#1b184f;--mute:#4b4877;--line:#dcdaf0;--soft:#ecebf8;--red:#9c1f0c;--ok:#0d5a30;--sun:#ffd147;--mint:#bfe8c9;--card:#f6f5fc;--field:#fff;--head:#ffd147;--nav:#1b184f;--act:#1b184f;--acttx:#fff;--panel:#bfe8c9;--track:#fff;--good:#13693a}
+body{font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+:focus-visible{outline-color:var(--ink)}
+input,select{color:var(--ink)}::placeholder{color:#5f5c80;opacity:1}
+main.wrap{padding:20px 16px 48px}
+.btn,.ghost{border-radius:var(--r-s);min-height:var(--tap)}.btn{background:var(--act);color:var(--acttx)}
+.top{top:-176px;background:var(--head);border:0;overflow:hidden}
+.top>div.wrap{position:relative;padding-top:22px;padding-bottom:8px}
+.orange{position:absolute;top:62px;right:max(-22px,calc(50% - 380px));width:138px;height:138px}
+.bar1{flex-wrap:wrap;gap:0;padding:0}
+.bar1 h1{flex:1 0 100%;margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:22px;letter-spacing:-.02em;height:32px}
+.free{background:var(--act);color:var(--acttx);font-size:13px;padding:4px 12px;border-radius:var(--r-full);margin:0;letter-spacing:0;white-space:nowrap;line-height:1.4}
+.score{color:#1b184f;flex:1 0 100%;height:122px;padding-top:4px;font-size:96px;letter-spacing:-.05em;line-height:.95}
+.score small{display:block;font-size:17px;line-height:1.4;letter-spacing:0;color:var(--ink)}
+.prog{height:12px;margin:12px 0 10px;border-radius:var(--r-full);background:#fff;overflow:hidden}
+.prog i,.prog i.pl{background:var(--act)}.prog i.pl{opacity:.4}
+.stat{color:var(--ink);font-size:13px;font-weight:500;padding-bottom:6px}.stat .ok,.stat .no{font-weight:700}
+nav.tabs{border:0;background:var(--nav);box-shadow:0 0 0 100vmax var(--nav);clip-path:inset(0 -100vmax);padding:6px 12px}
+.tabs a{color:#fff;font-weight:600;border:0;border-radius:var(--r-s);padding:10px 4px}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy);font-weight:700}
+.tabs a:focus-visible{outline-color:var(--sun);outline-offset:-3px}
+.setup{border:0;padding:0;margin-bottom:16px}
+.setup .lab{font-size:16px;color:var(--ink);margin-bottom:12px!important}.setup>b{font-size:20px}
+.setup .big2{gap:10px}.setup .big2 button{border:0;border-radius:var(--r-m);background:var(--soft);min-height:84px;padding:0 16px;font-size:26px;justify-content:start;text-align:left}
+.setup .big2 button[aria-pressed=true]{background:var(--ink)}.big2 small{color:var(--ink)}.big2 button[aria-pressed=true] small{opacity:1}
+.next{background:var(--panel);color:var(--ink);border-radius:var(--r-m);padding:18px}
+.next .alert{color:var(--red)}
+.cnt .big{font-size:56px;line-height:.9;letter-spacing:-.04em}.cnt .of{font-size:17px;font-weight:600;letter-spacing:0;opacity:1}
+.cnt .bar{height:12px!important;border-radius:var(--r-full);background:var(--track)!important;margin-top:14px}
+.cnt .bar i,.cnt .bar b{background:var(--good)!important}.cnt .bar i{opacity:.45}
+.cnt .ends1{font-size:15px;opacity:1;margin-top:10px}.cnt .ehl{font-size:15px;font-weight:700}.cnt .ok3{color:var(--ok)}.cnt .no3{color:var(--red)}
+.mysteps{border:0;border-radius:var(--r-m);background:var(--soft);overflow:hidden;margin-bottom:20px}
+.mysteps summary{padding:12px 12px 12px 18px;min-height:68px}.mysteps summary:hover{background:#e3e1f4}
+.mysteps .opn{border:0;border-radius:var(--r-s);background:var(--field);padding:12px 14px;font-size:14px}
+#stepsin{padding:0 18px 14px}.ms{border-color:#cfccea}.ms input{accent-color:var(--ink)}.ms .ok2{color:var(--ok)}
+.filt{display:block;margin:0 0 10px}
+#show{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--soft);border-radius:var(--r-m);padding:4px}
+#show button{border:0;border-radius:var(--r-s);min-height:var(--tap);padding:0 4px;font-size:15px}
+#show button[aria-pressed=true]{background:var(--sun);color:var(--navy);font-weight:700}
+main .srch{gap:8px}
+main .srch input{min-height:50px;border-radius:var(--r-s);font-size:16px;text-overflow:ellipsis}main .srch input::placeholder{font-size:13px}
+main .srch select,main .srch .ehbtn{border:0;border-radius:var(--r-s);background:var(--soft);min-height:var(--tap);font-weight:600;padding:0 8px}
+main .srch .ehbtn[aria-pressed=true]{background:var(--act);color:var(--acttx)}
+.list{border:0;display:grid;gap:10px}
+.fhead{font-size:22px;letter-spacing:-.02em;text-transform:none;border:0;padding:8px 0 0}
+.row,.row.isfeat{--tile:var(--lilac);border:0;border-radius:var(--r-m);background:var(--card);overflow:hidden;padding:0}
+.row.iseth{--tile:var(--orange)}.row.isfeat{--tile:var(--sun)}.row.isdone{--tile:var(--mint)}
+.rh{grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:4px 0;padding:14px 12px 10px 0;align-items:start;background:linear-gradient(to right,var(--tile) 72px,transparent 72px)}
+.rh>*{grid-row:2}
+.rh>[data-tg]:not(.tog){grid-area:1/2/2/4;padding-left:14px}
+.rh>.cp{color:var(--navy);grid-area:1/1;text-align:center;font-size:32px;line-height:1;letter-spacing:-.04em}
+.cp::after{content:'CPEU';display:block;font-size:12px;font-weight:600;letter-spacing:0;line-height:1.4}
+.rh>.chk{grid-column:1;justify-self:center;accent-color:var(--navy);color-scheme:light}
+.rh>.add{grid-column:3}.rh>.tog{grid-column:2;justify-self:start}
+.t{font-size:16px;line-height:1.25}.meta{margin-top:4px}
+.tog{width:auto;padding:0 14px;font-size:14px;font-weight:600;color:var(--ink)}.tog::before{content:'Details '}.tog[aria-expanded=true]{transform:none}
+.add{min-height:var(--tap);min-width:88px;border:0;border-radius:var(--r-s);font-size:14px;background:var(--act);color:var(--acttx)}
+.add[aria-pressed=true]{background:var(--panel);color:var(--ok)}
+.body{padding:14px}.step{min-height:var(--tap);align-items:center}.step input{margin:0}
+.body .ghost{background:var(--field)}
+.entry{background:#fff;border:0;border-radius:var(--r-s);padding:12px}.cb{border-radius:var(--r-s);min-height:var(--tap)}.f input,.brow input{border-radius:var(--r-s)}
+.gv h2{font-size:28px;letter-spacing:-.02em}
+.facts{border:0;gap:10px}.facts div,.facts div:nth-child(even){border:0;border-radius:var(--r-m);padding:16px;background:var(--sun)}
+.facts div:nth-child(2){background:var(--mint)}.facts div:nth-child(3){background:var(--orange)}.facts div:nth-child(4){background:var(--lilac)}
+.facts b{color:var(--navy);font-size:32px;letter-spacing:-.03em;margin-bottom:6px}.facts span{color:var(--navy)}
+.steps li::before{color:var(--navy);background:var(--sun);width:32px;height:32px;border-radius:50%;display:grid;place-content:center;font-size:17px}
+.steps li{grid-template-columns:32px minmax(0,1fr);gap:12px}
+.prompt{border-radius:var(--r-m);padding:18px}
+.card{border:0;border-radius:var(--r-m);background:var(--card);padding:18px}.gv .card{margin-top:16px}
+.sv .card:first-child{background:var(--panel)}.sv .card:first-child .lab{color:var(--ink)}
+.sv .card h2{font-size:24px;letter-spacing:-.02em}.brow input{border:0;background:var(--field)}
+@media(max-width:480px){.sv .brow .btn,.sv .brow .ghost{flex:1 0 100%;justify-content:center}}
+html{scroll-padding-top:130px}
+.mysteps summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}.mysteps summary span{grid-area:2/1;margin:0;color:var(--ink);font-size:13px}.mysteps summary .opn{grid-area:1/2/3/3}
+.card h2:first-child{margin-top:0}
+@media(min-width:481px){main .srch input{flex:1 0 100%}main .srch input::placeholder{font-size:16px}}
+/* Nothing finished yet: the planned bar is solid. Once credits are done, done is solid and planned is lighter. */
+.prog i.pl:has(+ #fill[style*="width: 0%"]),.cnt .bar i:has(+ b[style="width:0%"]){opacity:1}
+.linkbtn{min-height:var(--tap)}.f input{min-height:var(--tap)}
+@media(max-width:360px){main .srch{grid-template-columns:1fr 1fr}main .srch .ehbtn{grid-column:1/-1}}
+</style>
+
+<script>
+{
+
+const SB='https://soundbitesrd.com/sound-bites-podcast-free-ceus-episode-';
+const sp=q=>'https://open.spotify.com/search/'+encodeURIComponent('Sound Bites Nutrition Podcast '+q);
+const ANHI='https://www.anhi.org/education/course-catalog';
+const C=[
+ ['sb275','sb','275: Cancer Risk Reduction – fruits & vegetables',1,'Ethics','2027-11-06','https://open.spotify.com/episode/0QBkKL6xpBwpfBuZcFIw2q',SB+'275/'],
+ ['sb258','sb','258 + 259: Quaker Oats from field to table (2 episodes)',1.5,'Ethics','2027-04-09','https://open.spotify.com/episode/5vJAJ3gcSJ7ft4AYqz91Tf','https://soundbitesrd.com/sound-bites-podcast-free-ceus-episodes-258-259/'],
+ ['sb260','sb','260: Plant based diets – simple swaps',1,'','2027-04-25','https://open.spotify.com/episode/1zzOpFvHCjfyT3dGGwMDkP',SB+'260/'],
+ ['sb269','sb','269: Plant-based performance nutrition',1,'','2027-09-30','https://open.spotify.com/episode/38PGaJUemMA9wuC1IEGQIU',SB+'269/'],
+ ['sb276','sb','276: Adolescent health – nutrient needs',1,'','2027-11-18','https://open.spotify.com/episode/6XvWnpO2sXhUVtxcvQkfXN',SB+'276/'],
+ ['sb281','sb','281: Health benefits of manuka honey',1,'','2028-02-26','https://open.spotify.com/episode/73PvFqIolMyptIVii4X3qj',SB+'281/'],
+ ['sb286','sb','286: Carbohydrate restriction research',1,'','2028-05-19','https://open.spotify.com/episode/5DRlb9aanknMNWXxE9ISZf',SB+'286/'],
+ ['sb287','sb','287: Prebiotics & digestive health',1,'','2028-05-29','https://open.spotify.com/episode/2CenHKskpFD3BRDryQqgGL',SB+'287/'],
+ ['sb298','sb','298: Gut health & holistic wellbeing',1,'','2028-10-29','https://open.spotify.com/episode/43aUIOWV0aBi32uTVgDB3p',SB+'298/'],
+ ['sb299','sb','299: Food, culture & care – type 2 diabetes',1,'Health equity','2028-10-28','https://open.spotify.com/episode/2Z3LsaSyJsWazJxaGzKEmm',SB+'299/'],
+ ['sb300','sb','300: GLP-1 and then what?',1,'','2028-11-19','https://open.spotify.com/episode/4BklUk3XTGvIayG8NCIqnX',SB+'300/'],
+ ['sb301','sb','301: Hidden hunger in children',1,'Health equity','2028-11-04','https://open.spotify.com/episode/1zVt5VqIta5bKiuh9mKXNX',SB+'301/'],
+ ['sb305','sb','305: Science & myths of frozen foods',1.25,'','2029-03-06','https://open.spotify.com/episode/310FqkutdCAzyOl7T4qKaF',SB+'305/'],
+ ['sb306','sb','306: Extra virgin olive oil',1,'Health equity','2029-02-03','https://open.spotify.com/episode/6KFYsJOaT6JwVDjXRoMKmj',SB+'306/'],
+ ['sb317','sb','317: Why whole grain foods still matter',1,'','2029-08-11','https://open.spotify.com/episode/1aW0Apy1Av6ecNSDYR7TYO',SB+'317/'],
+ ['sb319','sb','319: The fiber gap',1.25,'','2029-09-29','https://open.spotify.com/episode/6RTsasah2KhxO2YzMyBUy4',SB+'319/'],
+ ['an1','anhi','Nutrition Essentials: Empowering Physicians for Enhanced Patient Care',10,'','',ANHI,''],
+ ['an2','anhi','Micronutrients in Pediatric Mental Health Care',1.5,'','',ANHI,''],
+ ['an3','anhi','Low-Calorie Diets and Lifestyle Strategies for Type 2 Diabetes',1.25,'','',ANHI,''],
+ ['an4','anhi','Maternal Diabetes: Neonatal Pathophysiology and Nutritional Care',1.25,'','',ANHI,''],
+ ['an5','anhi','Skin Integrity',1.25,'','',ANHI,''],
+ ['an6','anhi','Skin Integrity in Action: Pressure Relief and Nutrition Teamwork',1.25,'','',ANHI,''],
+ ['an7','anhi','Skin in the Game: Pressure Injury Risk in Diverse Skin',1.25,'','',ANHI,''],
+ ['an8','anhi','Oncology Nutrition: Impact of Cancer Diagnosis and Treatment',1.25,'','',ANHI,''],
+ ['an9','anhi','Multimodal Strategies in Oncology',1.25,'','',ANHI,''],
+ ['an10','anhi','Pioneering Muscle Health: Nutrition for Cancer and Diabetes',1.25,'','',ANHI,''],
+ ['an11','anhi','NeuroNutrition: Advancing Brain Health',1.25,'','',ANHI,''],
+ ['an12','anhi','The Story Behind the Label: Understanding Nutrition Facts',1,'','',ANHI,''],
+ ['an13','anhi','Oral Rehydration Therapy for Children with Acute Gastroenteritis',1,'','',ANHI,''],
+ ['an14','anhi','Early and Often: Early Enteral Nutrition',1,'','',ANHI,''],
+ ['an15','anhi','Nutrition Approaches to Enhance Recovery After Surgery',1,'','',ANHI,''],
+ ['an16','anhi','Healthy Aging Beyond the Gym: Nutrition for Muscle Health',1,'','',ANHI,''],
+ ['an17','anhi','From First Feeds to Future Health',1,'','',ANHI,''],
+ ['an18','anhi','Nutrition Optimization During Transitions of Care',1,'','',ANHI,''],
+ ['an19','anhi','Health and Nutrition Care Transitions from Adolescence to Adulthood',1,'','',ANHI,''],
+ ['an20','anhi','Quality Growth: Advancing Pediatric Nutrition',1,'','',ANHI,''],
+ ['an21','anhi','Nutritional Management of Chronic Kidney Disease',1,'','',ANHI,''],
+ ['an22','anhi','Beyond GLP-1s: Comprehensive Obesity Care',1,'','',ANHI,''],
+ ['an23','anhi','Incretin-Based Weight Loss: Body Composition',1,'','',ANHI,''],
+ ['an24','anhi','Making Every Bite Count',1,'','',ANHI,''],
+ ['an25','anhi','Working in Harmony: Nutrition and Pressure Injury Conversations',1,'','',ANHI,''],
+ ['an26','anhi','From Evidence to Action: Nutrition Interventions for Undernutrition',1,'','',ANHI,''],
+ ['an27','anhi','Strategic Interventions for Pressure Injuries',1,'','',ANHI,''],
+ ['an28','anhi','Screen, Assess, Intervene: Nutrition and Muscle Mass in Outpatient Oncology',1,'','',ANHI,''],
+ ['an29','anhi','Nourishing Strength: Nutrition and Muscle Health',1,'','',ANHI,''],
+ ['an30','anhi','Pediatric Cow’s Milk Allergy: Using Milk Ladders',1,'','',ANHI,''],
+ ['an31','anhi','A Patient Centric Approach to Nutrition in Inflammatory Bowel Disease',1,'','',ANHI,''],
+ ['an32','anhi','Breastfeeding Essentials: Overcoming Common Hurdles',1,'','',ANHI,''],
+ ['an33','anhi','Recent Trends in the Nutritional Care of Healthy, Term Infants',1,'','',ANHI,''],
+ ['an34','anhi','Neonatal Fundamental Series',1,'','',ANHI,''],
+ ['an35','anhi','Recognizing and Treating Eosinophilic Esophagitis',1,'','',ANHI,''],
+ ['an36','anhi','Nutrition, Diabetes, and Obesity Care: Bridging Evidence and Practice',1,'','',ANHI,''],
+ ['an37','anhi','Transformative Nutritional Strategies for Managing Crohn’s Disease',1,'','',ANHI,''],
+ ['an38','anhi','Bridging the Four-Generation Workforce Divide',1,'','',ANHI,''],
+ ['an39','anhi','Programming the Infant Microbiome',1,'','',ANHI,''],
+ ['an40','anhi','Assessment Skills Update: 3rd Generation Fenton Growth Chart',0.5,'','',ANHI,'']
+];
+const CDRP=['Abbott (ANHI)','Alissa Rumsey','All Dietitians','Becky Dorner & Associates','Bobbie','Commission on Dietetic Registration','Dietitian 360','Dietitian Connection','Dietitians on Demand','Flora Food Group USA','Grain Foods Research Institute','Helm Publishing','Julie Cunningham Nutrition','Katie Ferraro','Kendamil','Sound Bites','National Dairy Council','National Pork Board','Nestle Health Science','NutriScape.NET','Oldways','Ohio Department of Health','Soy Connection','The Solution Foundation','Tiffany Bruno','Wellness Roots Foundation'];
+const PLINK={'Abbott (ANHI)':ANHI,'Sound Bites':'https://soundbitesrd.com/sound-bites-podcast-free-ceus/','Dietitian Connection':'https://dietitianconnection.com/product-category/webinars/free-webinars/'};
+const ANHIRAW=`the story behind the label understanding nutriti|23E6C41706F6489BBE26B97ABFE378CC
+micronutrients in pediatric mental health care c|6E3149F208374B3FA4F2AD48A688A717
+oral rehydration therapy for children with acute|A9900DB246FA43C4A0C77D8DF43BAC26
+early and often pairing early enteral nutrition|7C44AACF5DC94CBC895321962B5CD4AC
+nutrition approaches to enhance recovery after s|54AB7C5F4A58492386028EDA08A981D1
+healthy aging beyond the gym how nutrition can s|0BEE2B0107784A39BD033ABFF32DAF08
+from first feeds to future health|C8FB2B56966A41349E515423C2C67FD0
+nutrition essentials series introduction|69C40F838654434B89F919938E345695
+nutrition optimization during transitions of car|6B6CCEB7C6404AA29E4F8803F5122BB2
+health and nutrition care transitions from adole|3FF3A2D08440441C9E6CF60B049BC050
+quality growth advancing pediatric nutrition for|2FF4033EEE2A400C87453031B274B953
+working in harmony critical conversations on nut|77B6D6B3DD2B4D55A111E86365787CD3
+incretin based weight loss effects on body compo|3C54583E0DB54CAF975D26B4684F3E66
+bridging the four generation workforce divide to|E5EE78D792564C27A180EE57A3D3405B
+low calorie diets and lifestyle strategies for t|3FF2E44C5643469499CDD6BF4FB9743A
+beyond glp 1s comprehensive obesity care to prom|50408D34FC024B53BCB2492B0A81149C
+nutritional management of chronic kidney disease|46D0942965E3432385613F09015A1445
+maternal diabetes neonatal pathophysiology and n|D936A9F6E4F44D8F8876561065CEC64A
+from evidence to action nutrition interventions|10817C44FF1D45B1B3DF223E7C67FD3D
+skin integrity in action hands on pressure relie|593710BB48474C5FA710A43886147B37
+skin in the game a hands on demonstration to ide|F4895912B6D647199590C0A6FAAF106D
+strategic interventions for pressure injuries pr|B93CCC77929643ADB256DCF57AC85AAC
+making every bite count transforming nutrition r|B712D88C8CD64AD1B7AACA92A2C9358C
+assessment skills update 3rd generation fenton g|1D032547F20D4167BC5C7125F6929A67
+pioneering muscle health evidence based nutritio|07C26572CCBA4A15A1C7DAB384EF4AE5
+neuronutrition advancing brain health through sc|BCD25F69C1304B64B81BDA30A966A7F2
+nourishing strength the vital role of nutrition|2B12D107A7034F33A923305125820587
+pediatric cow s milk allergy a guide to using mi|8EBF3C5C2A834A23B50B04A209125402
+a patient centric approach to integrating nutrit|495CF672512E4D9D99B9774E3D1DCF4E
+breastfeeding essentials overcoming common hurdl|97AE7174E23C40DEA25B87AFD3EDF6BD
+recent trends in the nutritional care of healthy|C2D9B8D263AC4453B69C5A9AD475D07A
+considerations for recognizing and treating eosi|FAAEB081E7964EFDABCF156D308EA64A
+nutrition diabetes and obesity care bridging evi|778A7F1C25F242F9BD97D2D8C568510C
+transformative nutritional strategies for managi|A73B4294B5A14518824FBF52295EB34D
+the journey of pku management where are we|33E6FF606E184EE0BA9EB595EBD35D09
+getting in the weeds with perinatal cannabis exp|1CEC9C73EF6F4317A8E87459F8F3AB53
+the new era of pressure injury care quality meas|3190CAE665AE4B3E88662FADD24725D4
+your introduction to health economics and outcom|F22428726915448E99E92FDDFB071AF3
+from silos to synergy enhancing care transitions#1|04F7554ADD4D4637BDAF4B5601C77FC3
+from silos to synergy enhancing care transitions#2|5175E8830BCF44BEB11A46D8822B3A15
+what the heck does that laboratory value mean|9D6D0094EA9443C19346AD90176C149E
+from formula selection to reintroduction nutriti|049B8A5C220B4AABBD3EB84502F87177
+new clinical research and emerging trends on the|D2D9427B0BFF405BB75CB1530E2AA177
+balancing act synergizing obesity medication mus|38A91F911E0B48BD93E794C6BA1B3F54
+introducing food allergens for babies with amino|E12ADF6123834C11980DB77CF7D9BAF8
+select topics in glycogen storage disorders|E947AEB481DA466A8A2898B08FCF9C29
+a deeper dive evidence based strategies for whol|C8F23265FAAF4E6A8716F402774D61CE
+clinical implications of dysbiosis in infants|ECD381D2C761450BA27CD266843150FB
+micronutrients a need for micromanagement|985F3DC63461485AAF13BA21A627326E
+every family s journey embracing diversity in pe|5525A65D36234D5AA0D60B1CEA1AAC0D
+body composition during growth|74769C5F28E848D6B6EF0571F8662C65
+nutritional management of hospitalized patients|C5760509B13747D3B17B371F51C43027
+revealing the transformative power and potential|DD74CAA68DE749E3ABFDBB55D74A0F85
+nutrition guidelines for pediatric providers car|D8E0D98882B8415C9B6456DEA60A5F99
+resilience and renewal self care for healthcare|A24F076024364F329CB18BD3EFF5D582
+transforming obesity treatment elevating nutriti|FF358A80E3F241FFA5F4E4AAC1FF93F6
+the human margin building foundations of trust|D3D221E4BE0F49CDB721BFA81F744F34
+pediatric disorders of the gut brain interaction|EA23A529EF0E426F8D58AF868F304F49
+bridging the gap identifying sarcopenia and maln#1|0224C3E08F1A4BE997B0CFF5F7DDDDDD
+bridging the gap identifying sarcopenia and maln#2|E1FBCBBB4C724C94B4D67DDED663E75D
+breastfeeding in special circumstances care for|A002706F67BE40BCBB5F8D625B07B997
+sanitation and safety principles for human milk|19DB4C7896514649BDC4E0B62D918AE9
+math and mixing skills for human milk and formul|C9A50BD0D67D4B9993F627519091A754
+achieving nutrition equity addressing pediatric|9B6582C1414E48EAA858D8CC39DFC8F4
+competencies for human milk and formula technici|0B976F4C4E1F43C1BBEBAFBE9867B890
+the evolution of multidisciplinary obesity treat#2|FAC02244E29341D38F7076E01C1ECF44
+the evolution of multidisciplinary obesity treat#1|9312D3211F064EF0A88F3FE6D7C3A210
+protein metabolism dietary requirements aging an|65D591BF105844A3BA94A12A3F7277DC
+how to resolve interdepartmental conflicts strat|C1F26AD451FF4954813564F1B3CDB022
+the impact of opioids on newborns addressing neo|E597289972C246A48D0BD6CA14BB154B
+breastfeeding considerations for the premature i|153E065DD34B48DAA44F0140C9E090C6
+the latest evidence in preserving muscle health|86E75D2E86D44B2FB70EC9378E7ED4AE
+advancing the role leadership of clinical rdns l|EB838D1CBFD84D98A3673581FAF589A4
+baby bottle nipples finding the perfect fit|93F9D442F93D49DE81887B2779901F15
+hydration in older adults clinical strategies to|3F96F88416484F47984AD2D4686E8532
+malnutrition screening diagnosis across the life#1|43B9B78434484AE39AC0B9B01A4C1D88
+malnutrition screening diagnosis across the life#2|EA5E317289A743D398693B88B30155B6
+malnutrition screening diagnosis across the life#3|B491303B500545E181130E8142D64680
+the interface of nutrition pressure injury preve#1|3F149BF6493F49999ECC96A9013396EE
+the interface of nutrition pressure injury preve#2|4BD5BC74BBE2497DB645EEFDAFD1B89C
+nutrition therapy and pediatric allergy a closer|5E6B921CF0104550A5449E14851AC342
+the impact of pediatric undernutrition on gastro|4BAECB35741A4EC79721AF4F2602F9E0
+childhood obesity a weighty problem|909C0D26C0E44BA4B04A050D6FA6AF11
+how to shift from a negative to a positive work|E09FFA17BD944B4CB4CA3419BF11C5BC
+programming the infant microbiome impacting immu|FFD766DCD7BF42098937B4D0F60FA124
+the benefits of personalized nutrition lifestyle|3B0E640170F3448492F2B21E6C02CFF7
+unlocking the value of muscle nutrition for impr|936FDE87B99B43AF88FF901D22F822D6
+gastrointestinal dysfunction in critical illness|8525A4D764294BB799A54DEEDF17CF44
+the role of food nutrition in inflammatory bowel|C4C68877932A4A188A3B48DCE534DB2C
+the holistic support of patients post metabolic|F80F775361BA4BD2A5B2ED5FA782D4C3
+how to navigate difficult conversations with dif|2A8461AF5278418E8AE604887900EEE7
+driving change implementing the malnutrition qua#1|04DDFA0598D241FD923BDA8116F7F86F
+driving change implementing the malnutrition qua#2|F6CFEC4096FE4BB1AAB1ABB562A6EDD1
+interactions of nutrition the gastrointestinal m|E928900EB2094BEC84F9B77257E720F6
+adolescent nutrition growth|EA24D922DA8D4D84AF532E6DD276BCF4
+marijuana use during pregnancy breastfeeding wee|B3B5992E2DCD4A74B97573EB6833047F
+safeguarding preparation delivery of infant feed|A427ED4A88C5421A82797D7356832344
+understanding the impact of hmos a closer look a|29EC35B9D95D40088344A0D851466E8E
+the role of nutrition in pressure injury managem|660A647071424506B58286CE3105BCB4
+prebiotics and the microbiota optimizing gut hea#1|3BD7A30A4EF94B869163399543FD0B05
+prebiotics and the microbiota optimizing gut hea#2|C6BCC95131BF49559785FE332665A076
+cultivating a healthy work culture by addressing|DF0948CAF5E343BF8AFCB11CA741FA9E
+hot topics in pediatric nutrition|E07E098D38714BF591CF80996DE8CCD9
+transforming healthcare delivery leveraging the|80491E1F851949B198A7EEDE1D3055E4
+successful transition of tube feeding from hospi|5D4159C7CE3D49A9B527F5259090B20D
+choosing wisely enteral feeding tube selection p|C147CE5E13EF482183CA21F541A5BF96
+good tubes gone bad management prevention of com|76F60B4DFD024BDCB0E7EE6A8658C554
+practical management of home tube feeding|510C408BDA94454FAF537FA3CC45514C
+the puzzle of the infant brain association of nu|420B51884F254B748AD419DD2021912A
+nutrition wounds implementing an evidence based|A97E2FAAC85349D79B15FF8DA4EC6469
+the emerging role of the gut microbiome in healt|4C5D5CD7B7614124817CF95D4123C560
+back to basics enteral formula composition deliv|CE612B30840A44948189768E83CE9E57
+acute kidney injury in the nicu patient|045E2D6E9D7A45A185F8FC3135665B22
+urea cycle disorders navigating nutritional mana|BB8F2D27C8EF4557A2A50BF84A5FB35E
+the protein energy ratio in support of catch up|6F8A4B27EF3E492D8A3F81F117B4B3D8
+when it matters most muscle nutrition in critica|091F871A9C9B48B9BE26DD80671B13CD
+advances in propionic acidemia|103741EB901241929C4B42C4028CC473
+nutritional management of pompe disease|6464758F301346AC92BCE08573C693D1
+using biochemical laboratory results to inform d|1F290CAC556C43BD8A016AB2A17613BA
+energy expenditure in fatty acid oxidation disor|B22C428A11F64398850EF0D4EE6949AC
+nutrition during childhood cancer treatment curr|064310EB60044AA990ECC7F36F026986
+nutrition management of refeeding syndrome in th|E2407C7D1EE643968E7ABF406C39495B
+combating malnutrition in pediatric clinical pra|F54796EA87A24784B386EBCECE86D963
+neonatal short bowel syndrome|28795C0F65D0478DBE09BE126014B25E
+pediatric intestinal failure|DBF3FC9479AE49A5BE31B7FC718C529D
+ethical issues in pediatric care|15223CADE1854422ADDFF124075753F0
+strategies for the development of safe oral feed|DEDBF69825794AD9A6CBEDFACDA0AFFC
+wound module 2 pressure injuries the management|0DBF8406C8D3482993E1A355A83D383A
+wound module 1 a closer look understanding chron|BE97029B74F84634B7E7B0394AD06A45
+what s new in oncology addressing muscle health|E59660B978F64014BD900D031E5D72C0
+wound module 3 making the connection chronic wou|BB3D027E421A44708F70404393AE0D7D
+nutrition muscle and strength paramount for opti|B67A28639C854C14836D061BAEECE8E9
+beyond anthropometrics evolving science of bioma|7B71B3D328214C2293DD318D06CB6A0A
+metabolic flexibility the role of carbohydrates|477B5A739E034DEF9E780CB37605D086
+making early enteral nutrition happen|BAC8F79B8E144B7EA8EA29017229FDF9
+implementing early feeding practices in critical|490490A318C34FF990423155DA8DC7CA
+improving the quality of nutrition care for crit|5BF3E0576F8A4572953C81125C33867D
+the importance of early enteral nutrition for cr|E342160E59F64AE1AFE9EF91E153E0AD
+traumatic brain injury emerging research clinica#2|E175E1AA6CCB4D2AB6C9279640F70AB1
+traumatic brain injury emerging research clinica#1|AE40253348B1413AB27FEEF4B317C802
+breastfeeding techniques tips to successfully su|C81A1063B7754CB594C7E7CB782CECA2
+human milk oligosaccharides in the preterm infan|7CFFE021BF7F4169A6D78A6DE14BB8EB
+optimal nutrition therapy during and post icu|7DA175A46B8E424D82564DA2017FE154
+enteral nutrition tolerance gut health|9447D4FBE9AA4EB881D0EDE9D080B7DC
+update on the 2022 aspen critical care guideline|470D67ED0FBD429AAD52031AB4DE4AAC
+enteral nutrition transitions of care from hospi|E9D990D1219740118FDE886043920D82
+respiratory disease muscle nutritional intervent|2B2CEB725EB0411B9BE66F2F31069343
+managing sarcopenia frailty how can nutrition ex|362C4D763B404D199AD7C8D1EBB6CEAB
+enteral tube feeding gastrointestinal complicati|EC5DFD4D18B241A38D496F251F198370
+neonatal fundamentals infant nutrition assessmen|93EFDC54476B4B1780FDB5B8DEB2AB8E
+enteral tube feeding surgical metabolic complica|E7E332C2EF60467A959C3E4359A9B1C9
+an introduction to mid upper arm circumference i|7AAA2879DE2646CDA42B3A1326C7AC71
+maintaining muscle in older people vitamin d pro|50B2CF66F83C4216B3558D70D92845C8
+food allergies intolerances sensitivities in ped|9A80710DE54E440789ED3A790A5DCC97
+tailoring care in diabetes improving outcomes th|0E17283F4BE54B43B08E1B1425298AED
+the long short of it postoperative nutrition to|E92723F143AC43308DBA6CF1AB03762D
+bariatric surgery developing an understanding of|BA4D89B8018840EBB9EE926B5FDDF133
+setting patients up for success prioritizing nut|DD649E0C8932418F993AFCD168C94839
+identifying considerations across the continuum|997B235F974F4C869B8C7267AACD26AA
+special considerations implementing enhanced rec|330B4C2C89134A3597A6CDFD86DE6402
+beyond recommended dietary intakes understanding|C1820FEDD81D4EAE852B996B577B8F1C
+caring for the millennial and gen z family thoug|CBCCF06FFACC439AA6931CE33DB1096B
+putting evidence into practice preventing managi|32D2014FC203408A8E7C6FC0DB8FDFC8
+gastrointestinal intolerance in critically ill p|8D2FC55983C04066827177BD2C81516C
+muscle matters new insights on the interplay bet|282E303A5B88483B9F4A2B5AA1A25FEA
+implications of diabetes in sarcopenia low muscl|E95DE1077B0B4A44A2260A274DD3F54F
+how human milk oligosaccharides the microbiome c|2883707EFF9E4BA989BE42D92ABE1BAA
+hmo update clinical evidence clinical practice|0C717BF4B43B447D8101A6A94B0FBCBF
+obesity insulin resistance diabetes in chronic k|76ED6EED9C004BDC9C38AF6C4DFA5013
+the protein energy wasting syndrome in chronic k|1646083ABDD6422BACC7FEBFDEC01268
+use of mid upper arm circumference z score tape|AB238288CBA943AB9F9176A0CE3699DC
+how critical is vitamin d for your patient outco|92B043BCE9D64698BF6236815F47D30F
+allergies immunology human milk exploring matern|12F49CF35413419BBD7AD762B1BC643A
+early infant feeding breaking down the basics|5394FF1C133E4FB0BC53F2F9DC38A87B
+lactation support incorporating telemedicine int|F3562C3DCF4346868C6392ABD14A0491
+is there a role for nutrition in the management|C32AE59E992B4219A768C6621A95A4C2
+pediatric nutrition focused physical exam|788C1C64F510459083B5EF15098EBBCB
+nutrition care for pressure injuries guidelines|7DE3AE5B050344E8B8E51C074A759F5A
+improving outcomes with early individualized nut|80198AF9DA44468FAB606AEC6FE15D92
+measures to identify pediatric malnutrition intr|512DD46866324C71B24425F173925E8C
+body composition health module 1|6A7A07432D654425B7547CB688219E86
+body composition health module 2|FA8CBEEF115B464C8959039E7504E9F6
+trauma informed care suicidality|F51185A9CEEC4D868027AA5180C9B389
+opioid use disorders in pregnancy|768494521FAD48D6AD2967477E8F7572
+nutritional management of eosinophilic esophagit|37CA5533CF96492B968465512E7B0005
+diagnostic therapeutic advances in eosinophilic|6A7B95A81DBC4427BFFF9D2D3EB0FC9E
+malnutrition screening in adults combining evide|EC6F220205D14AC3971F601CCBCCEA1A
+carbohydrate quality what do i tell my patients|7F29DE4D912F4836AA32C138EF96141D
+gestational diabetes mellitus latest research gu|FD7F6B31B9F3459B9F2CA15BA50349D3
+suspected inborn errors of metabolism in the new|DF7EF986B2CE475FA54667916158DB3B`;
+const ANHIMAP=Object.fromEntries(ANHIRAW.split('\n').map(l=>l.split('|')));
+const nrm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const anhiURL=t=>{const n=nrm(t),k=n.slice(0,48).trim(),pm=n.match(/(?:part|module) (\d)/g),pt=pm?pm[pm.length-1].slice(-1):'';
+  let id=ANHIMAP[k+'#'+pt]||ANHIMAP[k];
+  if(!id){const pre=nrm(t.split(':')[0]);if(pre.length>=12){const ks=Object.keys(ANHIMAP).filter(x=>x.startsWith(pre)||pre.startsWith(x.replace(/#\d$/,'')));if(ks.length===1)id=ANHIMAP[ks[0]]}}
+  return id?'https://www.anhi.org/education/course-catalog/course/'+id:''};
+const CDRRAW=`182542|0|0.5|20270412||Nutrition & Wounds: Implementing an Evidence-Based Plan of Care
+182477|0|1|20270410||Nutrition Care for Pressure Injuries: Guidelines to Optimize Outcomes
+192727|0|1.25|20290428||Skin Integrity in Action: Hands-on Pressure Relief and Nutrition-Focused Teamwork
+192730|0|1.25|20290428||Skin in the Game: A Hands-on Demonstration to Identify Pressure Injury and Risk in Diverse Skin Tones
+192119|0|1|20290317||Strategic Interventions for Pressure Injuries: Prioritizing Nutrition During Post-Acute Transitions of Care
+185420|0|1|20271107||The Interface of Nutrition & Pressure Injury Prevention: Following a Hospital Journey (Part 1)
+185992|0|1|20271114||The Interface of Nutrition & Pressure Injury Prevention: Following a Hospital Journey (Part 2)
+190652|0|1|20281110||The New Era of Pressure Injury Care: Quality Measures, Evidence-Based Practice, and Nutrition at the Core
+182964|0|1|20270303||The Role of Nutrition in Pressure Injury Management in Patients with Diabetes
+181152|0|1|20270209||Wound Module 1: A Closer Look: Understanding Chronic Wounds
+181942|0|1|20270318||Wound Module 2: Pressure Injuries & the Management of Chronic Wounds
+181180|0|1|20270423||Wound Module 3: Making the Connection: Chronic Wounds & Nutrition
+186491|0|1|20280109||Advancing the Role & Leadership of Clinical RDNs: Leading a Small-Bore Feeding Tube Team
+193796|0|1|20290715||Working in Harmony: Critical Conversations on Nutrition, Pressure Injuries and Interdisciplinary Care
+181465|0|1|20270213||Back to Basics: Enteral Formula Composition & Delivery Considerations for Adult Patients
+183113|0|1|20270424||Choosing Wisely: Enteral Feeding Tube Selection, Placement & Considerations
+190032|0|0.5|20280922||Enteral Nutrition Tolerance & Gut Health
+190336|0|0.5|20281117||Enteral Nutrition: Transitions of Care from Hospital to Home
+180699|0|1|20270104||Enteral Tube Feeding 101
+180701|0|1|20270201||Enteral Tube Feeding: Gastrointestinal Complications
+181149|0|1.5|20270318||Enteral Tube Feeding: Surgical & Metabolic Complications
+190104|0|1.25|20281029||From Silos to Synergy: Enhancing Care Transitions to Improve Patient Outcomes in Home Enteral Nutrition (Part 1)
+190638|0|1|20281106||From Silos to Synergy: Enhancing Care Transitions to Improve Patient Outcomes in Home Enteral Nutrition (Part 2)
+183308|0|1|20270426||Good Tubes Gone Bad: Management & Prevention of Common Tube Site Complications
+183323|0|1|20270426||Successful Transition of Tube Feeding: From Hospital to Home
+190211|0|0.5|20280930||Update on the 2022 ASPEN Critical Care Guidelines
+182754|0|0.5|20270417||Bariatric Surgery: Developing an Understanding of the Evidence, Procedures & Expected Outcomes (Module 1)
+182759|0|0.5|20270417||Setting Patients Up for Success: Prioritizing Nutrition Prior to Bariatric Surgery (Module 2)
+182760|0|0.5|20270417||The Long & Short of It: Postoperative Nutrition to Support Long-Term Success After Bariatric Surgery (Module 3)
+182766|0|0.5|20270417||Identifying Considerations Across the Continuum of Care: Best Practices for a Multidisciplinary Approach (Module 4)
+183346|0|1|20270429||Special Considerations: Implementing Enhanced Recovery After Surgery (ERAS) in Patients with Diabetes
+182746|0|1|20270528||The Holistic Support of Patients Post Metabolic & Bariatric Surgery in Primary Care: Nutrition, Muscle Health & Beyond
+183609|0|1|20270513||Implementing Early Feeding Practices in Critical Care
+185158|0|1.25|20270909||Improving Outcomes with Early, Individualized Nutrition Intervention: It's Worth the EFFORT
+183611|0|1|20270531||Improving the Quality of Nutrition Care for Critically Ill Patients
+183605|0|1|20270530||Making Early Enteral Nutrition Happen
+180660|0|1|20270102||Measuring Body Composition & Optimal Nutrition Support in the ICU Setting
+180336|0|1|20270102||New Evidence to Support Optimal, Early Nutrition Intervention to Improve Patient Outcomes
+183583|0|1|20270509||Prebiotics and the Microbiota: Optimizing Gut Health in Critically Ill Patients (Part 1)
+183585|0|1|20270510||Prebiotics and the Microbiota: Optimizing Gut Health in Critically Ill Patients (Part 2)
+181144|0|1|20270130||Putting Evidence into Practice: Preventing, Managing & Treating Enteral Feeding Intolerance in the Critical Care Setting
+183604|0|1|20270514||The Importance of Early Enteral Nutrition for Critically Ill Patients
+182617|0|1|20270416|E|Nutrition & Health Currents: Identification, Diagnosis, and Treatment of Malnutrition in Adult Hospitalized Patients: An Ethical Perspective
+182569|0|1|20270412||Carbohydrate Quality: What Do I Tell My Patients?
+185170|0|0.5|20270909||Implications of Diabetes in Sarcopenia & Low Muscle Mass
+193155|0|1.25|20290206||Low-Calorie Diets and Lifestyle Strategies for Type 2 Diabetes Management
+192996|0|1.25|20290515||Maternal Diabetes: Neonatal Pathophysiology and Nutritional Care Strategies
+190679|0|1|20281111||Nutrition, Diabetes, and Obesity Care: Bridging Evidence and Clinical Practice
+186190|0|0.75|20271205||Obesity, Insulin Resistance & Diabetes in Chronic Kidney Disease
+184783|0|1|20270819||Tailoring Care in Diabetes: Improving Outcomes Through Personalized Nutrition Intervention & Person-Centered Care
+192442|0|1|20290428||Nutritional Management of Chronic Kidney Disease
+189641|0|1|20280909||A Deeper Dive: Evidence-Based Strategies for Whole-Person Obesity Care, Optimizing Nutrition Outcomes
+189642|0|1.25|20280819||Balancing Act: Synergizing Obesity Medication, Muscle Health and Nutrition Through a Patient Journey
+191840|0|1|20290224||Making Every Bite Count: Transforming Nutrition Recommendations into Real-Life Solutions for Patients on GLP-1 RAs
+189571|0|1|20280812||Nutritional Management of Hospitalized Patients with Obesity
+182839|0|1|20270531||The Benefits of Personalized Nutrition & Lifestyle Approaches in Obesity Management: Exploring the Role of Muscle Health
+188370|0|1.25|20280502||The Evolution of Multidisciplinary Obesity Treatments and the Role of Nutrition: Past, Present, and Future (Part 1)
+188513|0|1.25|20280512||The Evolution of Multidisciplinary Obesity Treatments and the Role of Nutrition: Past, Present, and Future (Part 2)
+191444|0|1.25|20290209||Multimodal Strategies in Oncology: From Theory to Practice
+191359|0|1.25|20290123||Oncology Nutrition: Exploring the Impact of Cancer Diagnosis and Its Treatment on Nutritional Status
+191361|0|1|20290123||Screen, Assess, Intervene: Nutrition and Muscle Mass in Outpatient Oncology Settings
+184280|0|1|20270628||What's New in Oncology? Addressing Muscle Health & Nutrition
+190459|0|1|20281020||Inflammation and Immunity in the Acutely Ill Hospitalized Patient: Exploring Implications for Specialized Nutrition Approaches (Part 3)
+190299|0|1|20281007||Inflammation and Immunity in the Acutely Ill Hospitalized Patient: Exploring Implications for Specialized Nutrition Approaches (Parts 1 and 2)
+186798|0|0.75|20280130||The Protein-Energy Wasting Syndrome in Chronic Kidney Disease
+180663|0|1|20270111||Addressing Gastrointestinal Tolerance in the ICU Setting
+183774|0|0.75|20270531||Gastrointestinal Dysfunction in Critical Illness
+190877|0|1|20281201||Traumatic Brain Injury: Emerging Research, Clinical Consequences & Nutrition Recommendations (Part 1)
+190613|0|1|20281104||Traumatic Brain Injury: Emerging Research, Clinical Consequences & Nutrition Recommendations (Part 2)
+185940|0|1|20271119||Managing Sarcopenia & Frailty: How Can Nutrition & Exercise Improve Clinical Outcomes?
+187478|0|1|20280311||Body Composition & Health: Module 1
+187658|0|1.25|20280324||Body Composition & Health: Module 2
+184990|0|0.75|20270829||Muscle Matters: New Insights on the Interplay Between Nutrition, Inflammation & Metabolism
+186308|0|0.75|20271219||Nutrition, Muscle and Strength: Paramount for Optimal Health
+191344|0|1.25|20290123||Pioneering Muscle Health: Evidence-Based Nutrition for Cancer and Diabetes Management
+186247|0|0.75|20271216||Respiratory Disease & Muscle: Nutritional Interventions to Support Our Patients
+186558|0|1.25|20280116||The Latest Evidence in Preserving Muscle Health in Acute & Chronic Diseases
+184637|0|1.25|20270725||Unlocking the Value of Muscle & Nutrition for Improved Health Outcomes
+181085|0|1|20270208||When It Matters Most: Muscle & Nutrition in Critical Care
+190802|0|0.75|20281124||Your Introduction to Health Economics and Outcomes Research
+186343|0|1|20280106||Malnutrition Screening & Diagnosis Across the Lifespan: Part 1
+186368|0|1|20271223||Malnutrition Screening & Diagnosis Across the Lifespan: Part 2
+186374|0|0.75|20271223||Malnutrition Screening & Diagnosis Across the Lifespan: Part 3
+177008|0|1|20270119||Malnutrition Screening in Adults: Combining Evidence & Clinical Practice to Improve Patient Care
+190335|0|0.5|20281008||Optimal Nutrition Therapy During and Post-ICU
+183326|0|1|20270426||Practical Management of Home Tube Feeding
+183701|0|1|20270516||Is There a Role for Nutrition in the Management of Maternal Mood Disorders?
+181146|0|1|20270410||Gastrointestinal Intolerance in Critically Ill Patients: Definitions, Management & Nutrition Considerations
+185276|0|0.75|20270916||Gestational Diabetes Mellitus: Latest Research & Guidelines
+193770|0|1|20290713||Incretin-Based Weight Loss: Effects on Body Composition and the Importance of Muscle Mass in Aging Populations
+191224|0|1|20290114||Nourishing Strength: The Vital Role of Nutrition and Muscle Health in the Older Adult
+193286|0|1|20290605||Beyond GLP-1s: Comprehensive Obesity Care to Promote Healthy Aging
+189189|0|1|20280714||Transforming Obesity Treatment: Elevating Nutrition and Person-Centered Care
+188981|0|1|20280626||Bridging the Gap: Identifying Sarcopenia and Malnutrition in the Older Adult: Part 1
+189001|0|1.25|20280627||Bridging the Gap: Identifying Sarcopenia and Malnutrition in the Older Adult: Part 2
+187894|0|1|20280404||Protein Metabolism: Dietary Requirements, Aging and Weight Loss
+186028|0|1|20271118||Hydration in Older Adults: Clinical Guidelines and Strategies to Improve Hydration Status
+185939|0|0.75|20271112||Maintaining Muscle in Older People: Vitamin D, Protein or Exercise?
+193624|0|1|20290629||Bridging the Four-Generation Workforce Divide to Build Stronger Teams
+184748|0|1|20270730||Caring for the Millennial and Gen Z Family: Thoughts from Admission Through Discharge
+184309|0|1|20270625||How to Navigate Difficult Conversations with Difficult People
+187541|0|1|20280318||How to Resolve Interdepartmental Conflicts: Strategies for Healthcare Teams
+184451|0|1|20270806||How to Shift From a Negative to a Positive Work Environment
+177221|0|1|20270116||Motivational Interviewing: Application in Working with Patients & Families
+189147|0|1.25|20280710||Resilience and Renewal: Self-Care for Healthcare Workers
+189293|0|1|20280730||The Human Margin: Building Foundations of Trust
+183367|0|1|20270207||Cultivating a Healthy Work Culture by Addressing Bullying & Incivility
+185350|0|1.25|20270919|H|Driving Change: Implementing the Malnutrition Quality Improvement Initiative (MQii) Across the Ecosystem of Healthcare (Part 1)
+183854|0|1|20270607||Driving Change: Implementing the Malnutrition Quality Improvement Initiative (MQii) Across the Ecosystem of Healthcare (Part 2)
+185349|0|1|20270919|H|Transforming Healthcare Delivery: Leveraging the Global Malnutrition Composite Score for Quality Improvement, Health Equity & Patient Outcomes
+183552|0|0.5|20270530||Interactions of Nutrition, the Gastrointestinal Microbiome & Health
+185070|0|1|20270909||How Critical is Vitamin D for Your Patient Outcomes? Demystifying the Role of Vitamin D
+188872|0|1|20280617|H|Achieving Nutrition Equity: Addressing Pediatric Malnutrition and Food Insecurity
+185210|0|1|20270910||An Introduction to Mid-Upper Arm Circumference & Its Application in the Pediatric Intensive Care Unit
+184172|0|0.75|20270613||Beyond Anthropometrics: Evolving Science of Biomarkers for Assessing Growth
+185072|0|0.75|20270904||Beyond Recommended Dietary Intakes: Understanding Bioavailability and the Importance for the Growing Child
+192665|0|1|20290421||From Evidence to Action: Nutrition Interventions Addressing Undernutrition in Young Children
+182962|0|1|20270215||Hot Topics in Pediatric Nutrition
+184282|0|0.75|20270625||Metabolic Flexibility & the Role of Carbohydrates, Protein & Fat Balance on Pediatric Obesity
+189860|0|1|20280909||Micronutrients: A Need for Micromanagement
+185127|0|0.5|20270904||The Impact of Pediatric Undernutrition on Gastrointestinal Function
+184269|0|0.75|20270627||The Protein : Energy Ratio in Support of Catch-Up Growth
+191275|0|1.25|20290129||NeuroNutrition: Advancing Brain Health Through Science From Gestation to Childhood
+189580|0|1|20280814||Body Composition During Growth
+183679|0|1.25|20270517||Marijuana Use During Pregnancy & Breastfeeding: Weeding Through the Evidence
+190874|0|1|20281201||Considerations for Recognizing and Treating Eosinophilic Esophagitis in Pediatrics
+185719|0|1|20271115||Food Allergies, Intolerances & Sensitivities in Pediatric Practice: The Role of the Registered Dietitian Nutritionist
+190500|0|0.5|20281022||From Formula Selection to Reintroduction: Nutritional Strategies for Managing Pediatric Cow's Milk Allergy
+186132|0|1|20271127||Nutrition Therapy and Pediatric Allergy: A Closer Look at CMA and EoE
+185713|0|0.75|20271022||Nutritional Management of Eosinophilic Esophagitis: Food Allergens & Beyond
+191145|0|1|20290112||Pediatric Cow's Milk Allergy: A Guide to Using Milk Ladders for Allergy Management
+185059|0|1|20270829||Diagnostic & Therapeutic Advances in Eosinophilic Esophagitis
+191105|0|1|20290106||A Patient Centric Approach to Integrating Nutrition in Inflammatory Bowel Disease Care
+189068|0|0.75|20280708||Pediatric Disorders of the Gut-Brain Interaction (DGBIs) and Nutrition Insights: From Diagnosis to Optimized Care
+182265|0|1|20270325||Pediatric Intestinal Failure
+190712|0|1|20281114||Transformative Nutritional Strategies for Managing Crohn's Disease
+184903|0|1.25|20270816||Childhood Obesity: A Weighty Problem!
+184553|0|1|20270723||The Role of Food & Nutrition in Inflammatory Bowel Disease
+181815|0|1|20270308||Energy Expenditure in Fatty Acid Oxidation Disorders
+181866|0|1|20270313||Nutritional Management of Pompe Disease
+182779|0|1|20270531||Urea Cycle Disorders: Navigating Nutritional Management & Nitrogen Scavengers
+181176|0|1|20270131||Using Biochemical Laboratory Results to Inform Dietary Management
+181817|0|1|20270308||Advances in Propionic Acidemia
+181178|0|1|20270227||Nutrition During Childhood Cancer Treatment: Current Understanding & a Path for Future Research
+189715|0|1|20280826||Every Family's Journey: Embracing Diversity in Pediatric Care
+193293|0|1|20290608|E|Ethical Issues in Pediatric Care
+193686|0|1|20290707||Pediatric Nutrition-Focused Physical Exam
+184434|0|1.25|20270711||Combating Malnutrition in Pediatric Clinical Practice
+193226|0|1|20290608||Measures to Identify Pediatric Malnutrition: Introduction to Mid-Upper Arm Circumference and Z-scores
+182647|0|1|20270416||Allergies, Immunology & Human Milk: Exploring Maternal & Infant Factors
+191458|0|0.5|20290128||Assessment Skills Update: 3rd Generation Fenton Growth Chart
+186205|0|0.5|20271209||Baby Bottle Nipples: Finding the Perfect Fit
+190862|0|1|20281126||Getting in the Weeds with Perinatal Cannabis Exposure: Considerations for the Infant
+188864|0|0.5|20280612||Math and Mixing Skills for Human Milk and Formula Technicians
+182169|0|1|20270402||Neonatal Short Bowel Syndrome
+184540|0|1|20270724||NICU Currents: GER & GERD in Preterm Infants: A Narrative Review of Diagnosis, Nutrition Evaluation & Management
+189209|0|1|20280716||Nutrition Guidelines for Pediatric Providers Caring for NICU Graduates
+182791|0|1|20270417||Safeguarding Preparation & Delivery of Infant Feedings in the NICU
+185062|0|1|20270904||Suspected Inborn Errors of Metabolism in the Newborn
+186589|0|1|20280205||The Impact of Opioids on Newborns: Addressing Neonatal Opioid Withdrawal Syndrome in Clinical Practice
+182498|0|0.5|20270415||The Puzzle of the Infant Brain: Association of Nutrients with Cognitive Development
+182433|0|1|20270408||Nutrition Management of Refeeding Syndrome in the Critically Ill Child & Neonate
+193579|0|1|20290630||Neonatal Fundamentals: Infant Nutrition Assessment
+191104|0|1|20290107||Breastfeeding Essentials: Overcoming Common Hurdles
+189159|0|1.5|20280715||Breastfeeding in Special Circumstances: Care for Infants with Medical Needs
+193603|0|1|20290626||Breastfeeding Techniques: Tips to Successfully Support the Breastfeeding Dyad
+184097|0|1.25|20270613||Breastfeeding: Considerations for the Premature Infant
+188792|0|0.5|20280611||Competencies for Human Milk and Formula Technicians
+185612|0|1|20271010||Early Infant Feeding: Breaking Down the Basics
+185221|0|1|20270918||Lactation Support: Incorporating Telemedicine into Practice
+188857|0|0.5|20280617||Sanitation and Safety Principles for Human Milk and Formula Technicians
+182171|0|1|20270321||Strategies for the Development of Safe Oral Feeding Among Preterm Infants
+189615|0|1|20280819||Clinical Implications of Dysbiosis in Infants
+186717|0|1|20280127||HMO Update: Clinical Evidence & Clinical Practice
+185621|0|1|20271011||How Human Milk Oligosaccharides & the Microbiome Communicate with the Gut & Brain
+182583|0|1|20270415||Human Milk Oligosaccharides in the Preterm Infant: Impact on the Developing Immune System
+190064|0|1|20280922||New Clinical Research and Emerging Trends on the Microbiome and Its Influence on Infant Health and Allergy
+183239|0|1|20270517||Programming the Infant Microbiome: Impacting Immune Health Later in Life
+189211|0|1|20280728||Revealing the Transformative Power and Potential of HMOs: Breakthrough Evidence and Future Implications
+182888|0|1|20270216||Understanding the Impact of HMOs: A Closer Look at the Evidence & Supporting Research
+181983|0|1|20270314||What's New in the Science of HMOs: New Research & Future Directions
+177797|0|1|20270109||Handling Human Milk & Formula in Healthcare Facilities: Tried & True & What's New
+183363|0|1|20270529||Specialized Feeding: Best Practices for Healthcare Providers
+183365|0|1|20270531||Infant Feeding: Best Practices for Healthcare Providers
+183991|0|1.25|20270611||Opioid Use Disorders in Pregnancy
+190994|0|1|20281210||Recent Trends in the Nutritional Care of Healthy, Term Infants
+190153|0|1|20280924||Select Topics in Glycogen Storage Disorders
+190630|0|1|20281106||The Journey of PKU Management: Where Are We?
+190549|0|0.75|20281030||What the Heck Does That Laboratory Value Mean?
+181705|0|1|20270301||Acute Kidney Injury in the NICU Patient
+190105|0|1|20280923||Introducing Food Allergens for Babies with Amino Acid Disorders
+182514|0|0.5|20270410||The Emerging Role of the Gut Microbiome in Health & Immunity
+182776|0|0.75|20270422||Use of Mid-Upper Arm Circumference Z-Score Tape in Clinical Practice: Identifying Pediatric Undernutrition
+183992|0|1|20270613||Trauma-Informed Care & Suicidality
+183705|0|1|20270613||Adolescent Nutrition & Growth
+191683|1|1.75|20290210||How to Improve Your Client Retention
+184982|1|1|20270820|E|From Concept to Client: 5 Steps to Start Your Nutrition Private Practice
+186627|1|1|20280117|E|Insurance Credentialing 101 Workshop
+186627|2|1|20280117||Building Trust in a Distracted World: Client Rapport and Behavior Change in 15 Minutes or Less
+190096|3|1|20280924|E|Ethics in Action: Applying the Academy Code of Ethics
+189551|3|1.25|20280812|H|Providing Culturally Sensitive Nutrition Care: The Power of Humility in Practice
+186640|3|1.25|20280121||Evidence-Based Nutrition for Wound Healing and Malnutrition Part 1: Nutrition Approaches for Wound Care
+180979|3|1|20270313||Enhancing Revenue for RDNs Demonstrates Value for Expanded Scope of Practice and Increases Access to Care
+185600|3|1.25|20271008||Artificial Nutrition Support for Adults through the Continuum of Care Part I: Enteral Nutrition
+185602|3|1.25|20271008||Artificial Nutrition Support for Adults through the Continuum of Care Part II: Parenteral Nutrition
+191380|3|1.25|20290126||From Clinic to Kitchen: Applying Culinary Medicine in Practice
+190003|3|1.25|20280918||Making IDDSI Diet Orders Work: Strategies for Person-Centered Care
+187517|3|1.25|20280312||Emergency and Disaster Preparedness for Food and Nutrition Professionals
+186517|3|1.25|20280110||Evidence-Based Nutrition for Wound Healing and Malnutrition Part 2: New Insights into Malnutrition Assessment and Intervention
+180144|3|1|20270118||Putting the "S" back in IDDSI: How to successfully implement and standardize your IDDSI program
+193967|4|1.25|20290728||The Infant Feeding Reality: The Why of Combo Feeding
+193744|4|1|20290716||From Evidence to Empowerment: Supporting Bottle Feeding Parents with the Latest Research
+193522|4|1|20290622||Infant Formula Ingredients: Understanding the Changing Landscape
+190917|4|1.5|20281218||The Science of Starting Solids: Practical Guidance for Pediatric Clinicians
+186724|4|1.25|20280204||2024 Infant Feeding Roundup: New Research, Guidelines, and Hot Topics
+185744|4|1|20271104||Perinatal Nutrition for Practitioners: Improving Outcomes for Mothers and Babies
+182984|4|1|20270405||Gut Instincts: Mastering Common GI Complaints in Infants
+194289|4|1.25|20290901||The Mechanics of Combo Feeding: Tools, Strategies, and Special Scenarios
+191044|5|1.25|20281216||CDR Recertification Requirements: A Comprehensive Review of the Professional Development Portfolio (PDP)
+183807|6|1|20270529|E|Professional Ethics for Everyone
+192689|7|1|20290429||Going beyond the guidelines: Nutrition care for head & neck cancer
+192341|7|1|20290402||Not All Oils Are Created Equal: The Science and Practical Benefits of Extra Virgin Olive Oil
+191884|7|1|20290225||Beyond FODMAPs: Personalized nutrition strategies for long-term IBS management
+191522|7|1.5|20290202||Your best self, your best work: Harnessing authenticity in dietetics
+191196|7|1|20290115|E|When standard isn't enough: Ethical dilemmas in enteral formula intolerance
+191122|7|2.5|20290109||Gut health unlocked: Science, personalization & client-centered counseling
+190660|7|1|20281111||Journal Club: Characteristics and feeding intolerance in critically ill adult patients receiving peptide-based enteral nutrition
+190267|7|1|20281008||From farm to flavor: The future of dairy, nutrition and deliciousness
+186571|7|1|20280115||Ultra-processed foods: The research and the reality
+180607|8|1|20270102||Medical Nutrition Therapy for Chronic Kidney Disease Stages 3 and 4
+180605|8|1|20270102||A Review of Bariatric Surgery Nutrition Recommendations
+180717|8|1|20270108||TPN 301
+180888|8|0.75|20270116||Nutrition and Business: Opportunities for Registered Dietitians
+180911|8|1|20270117||Insulin and Diabetes Injectables
+180961|8|1.5|20270118||Nitrogen Balance Studies
+181194|8|1|20270202||Nutrition Interventions for Pulmonary Cachexia
+181534|8|1|20270215||A Crash Course for Writing Custom TPN Orders
+181529|8|1|20270219||Guide to Motivational Interviewing for Registered Dietitians
+181532|8|1|20270219||Managing CKD with Comorbidities
+181531|8|1|20270220||Kidney Diet Restrictions: What, When, and Why
+181697|8|1|20270227||Identifying and Treating Micronutrient Deficiencies in Bariatric Surgery
+181698|8|1|20270228||Understanding Ileostomy Diet Recommendations
+182160|8|1|20270329||Understanding Congestive Heart Failure
+182448|8|1|20270409|E|Nutrition at the End of Life
+182452|8|1|20270410|E|Ethics in Private Practice
+182444|8|0.75|20270410||Refeeding Syndrome: Nutrition Implications
+182882|8|1|20270423||Navigating Nutrition Complications of Bariatric Surgery
+183046|8|1.5|20270424||IBS & FODMAPs: Demystified
+182879|8|1|20270424||Nutrition Considerations for Liver Disease
+183292|8|1|20270426||Gastrointestinal Function: Gut Microbiota and Nutrition
+189911|8|1|20280917||TPN 101
+190734|8|1|20281204||Nutrition Care Process Review
+192255|8|1|20290325||Shifting Your Nutrition Mindset from Acute Care to Long-Term Care
+193112|8|1|20290528||Critical Care Nutrition: Challenges to Providing Nutrition Support
+193114|8|1|20290529||Obesity Treatment Guidelines for Dietitians
+190278|8|1|20270311||The Facts on Fats: Science to Practice for Dietitians
+191529|9|1.25|20290211||Behind the Grain: Refining Perspectives on the Public Health Role of Enriched and Fortified Grain Foods
+181491|10|1|20270219||Nutrition Business: Ethics & Legalities
+193697|11|1|20290708|E|Ethics in Private Practice: Navigating Real-World Dilemmas for Registered Dietitians
+193607|11|1|20290629|H|Health Equity in Nutrition Practice: A Practical Framework for Registered Dietitians
+193746|12|1.5|20290715||What Dietitians Don't Know About Baby-Led Weaning: Closing the Knowledge Gap in Infant Feeding Education
+189629|13|1|20280827||Toddler Transitions: Debunking "It's Just a Phase" to Optimize Lifelong Nutrition
+188697|14|1|20280530||Oral Nutrition Supplements: The Who, What, When, Where, and Why of Using Them in Pediatrics
+193020|15|1.25|20290518||Beyond the Headlines: Navigating Dairy Foods in the 2025-2030 Dietary Guidelines for Americans
+190735|16|1|20281118||Decoding the Dairy Food Matrix: Fat, Function and Health
+181695|16|1|20270404||Culinary Nutrition for Heart Health: From Science to Plate
+190853|17|2.25|20281205|E|Pork & Partners Train the Trainer
+189720|17|0.75|20280829||Pork 101
+187360|17|1|20280305|E|Communicating with Cultural Competence
+193172|17|1|20290603|E|Beyond the Algorithm: Using AI to Enhance Nutrition Care
+193049|18|1|20290519||Nutrition and Lifestyle Supportive Care for the Management of Obesity with GLP-1 Therapies: Expert Consensus Recommendation
+193810|18|1|20290716||The Immunonutrition Advantage: Improving Surgical Outcome
+192701|18|1|20290428||Elevate Your EoE Knowledge: Practical Guidelines for Future-Focused Healthcare
+192085|18|0.5|20290313||Optimizing Nutrition and Lifestyle Care for Patients on GLP-1 Therapies: Expert Consensus Insights
+192194|18|1.5|20290323||From Survival to Recovery: Rebuilding Metabolism After Critical Illness
+192192|18|1.5|20290324||Hot Topics 2026: Contemporary Nutrition Issues
+192267|18|1|20290325||Rethinking Nutrition: The Impact of Plant-Based Diets on Health and Environmental Sustainability
+191192|18|1|20290113||Nutritional Management of Adults with Diabetes on GLP-1 Therapy
+191335|18|0.5|20290122||From Evidence to Action: Navigating Peptide-Based Formulas
+190993|18|1|20291209||Critical Care Nutrition: Where Do We Stand and What Should We Do? A Follow-up Adult Case Discussion
+190669|18|1|20281110||Critical Care Nutrition: Where Do We Stand and What Should We Do?
+190667|18|1|20281110||Management of Sarcopenia & Sarcopenia Obesity in Older Adults: Optimizing Outcomes Through Lifestyle Interventions
+190191|18|1|20281002||Sharpen Your Skills in Skin Health Assessment
+189736|18|1|20280826||Nutritional Therapy for the Complex Pediatric Patient
+189738|18|1|20280826||Understanding the Role of Dietary Protein in Healthy Aging: Clinical and Non-Clinical
+188788|18|1|20280618||Nutrition Showdown: Enteral vs Parenteral: Which is Best for My Patient?
+187833|18|1.5|20280331||Table to Tube: Nutritional Strategies to Promote Microbiome Health and GI Tolerance Across Healthcare Settings
+187687|18|1|20280324||Beyond Hot Flashes: Menopause, Symptoms, Health Impacts and Lifestyle Choices
+187048|18|1|20280214||Bridging the Gap: Mastering Continuity of Care for the Tube-Fed Patient Discharged to Home
+186397|18|1|20280108||Expert Insights: Mastering the Recipe Builder for Blenderized Tube Feeding (BTF)
+185190|18|1|20270909||Harnessing the Power of Gut Microbiota for Optimal Health
+183674|18|1|20270520||Malnutrition, Sarcopenia & Frailty: Practical Approaches to Improving Patient Care
+183994|18|1|20270605||Nutritional Recommendations for Cancer Survivorship
+183966|18|1.25|20270605||Breaking Down Protein in Pediatric Food Allergy: A Conversation with the Experts
+190036|18|2|20280929||Nutrient Challenges and Supplement Resources That Can Help
+187404|19|1|20280307||Saving The Mitochondria: The Critical Role For Micronutrients
+191990|19|1|20290311||Extra Virgin Olive Oil: Benefits Beyond Healthy Fats
+188015|20|1|20280411||Whole Grain Milling: Future Nutrition Security
+187915|20|1|20280409||Biodiversity in the Mediterranean Diet: Exploring the Impact of Naturally Gluten-Free Whole Grains
+187911|20|1|20280404||Understanding Whole Grain Food Processing and the Limitations of the Nova Classification System
+187789|20|1|20280402||Leveraging Whole Grains to Reduce Healthcare Spending
+185109|20|1.25|20270904|H|Meeting Dietary Fiber Recommendations in a Latin American Heritage Diet
+190693|21|2|20281118||Elopement Prevention in Long-term Care Facilities
+188620|21|2|20280609||Behavioral Healthcare in Long-term Care Facilities
+187105|21|1.75|20280321|H|Pressure Ulcer/Pressure Injury in Long-term Care Facilities: Part 1
+187132|21|1|20280721|H|Pressure Ulcer/Pressure Injury in Long-term Care Facilities: Part 2
+191799|22|1.25|20290219||Soy Connection Vol 34.2: Processed Foods, Demystified: Science-Based Insights to Put into Practice
+190743|22|1.25|20281118||Soy Connection Vol 34.1: What's Trending in Evidence-Based Nutrition for 2026
+189683|22|1|20280825||Soy Connection Vol 33.4: Fueling Brain Function: How Diet Shapes Cognitive Health
+188735|22|1|20280530||Soy Connection Vol 33.3: From Farm to Patient: Understanding Agriculture's Role in Our Food System
+187693|22|1|20280327||Soy Connection Vol 33.2: Beyond the Scale: GLP-1 Medications & Weight Maintenance Nutrition Strategies
+186210|22|1|20271216||Soy Connection Vol 33.1: Unpacking the Science on Seed Oils: Health Benefits Uncovered
+186186|22|0.75|20271205||Soy Connection Vol 32.3: Soy and Ultra-processed Foods Guide
+186163|22|1|20271203||Soy Connection Vol 32.2: Soy and High-Performance Nutrition
+185649|22|0.5|20271021||Soy Connection Vol 32.4: The Impact of Nutrition on Breast Cancer Recurrence and Survival
+186135|22|1|20280110||Bridging Science & Compassion in Obesity Treatment
+188056|23|1|20280429||Understanding Dairy's Impacts on Children's Health and Strategies to Lead a Healthy Dairy-free Lifestyle
+192042|24|1.5|20290312|E|Weight Inclusive Toolkit Initiative: Weight Stigma and Bias, Weight Inclusive Care, Trauma-Informed and Inclusive Classrooms
+187387|25|1.25|20280325||Hormones and Eating Disorders`;
+const DOD='https://shop.dietitiansondemand.com/products/',NMH='https://www.nestlemedicalhub.com/webinars/',BD='https://www.beckydorner.com/free-resources/',SOY='https://www.soyconnection.com/continuing-education-credits/',DCN='https://dietitianconnection.com/product/',BOB='https://medical.hibobbie.com/resource/',OLD='https://oldwayspt.org/events-classes/webinar/';
+const DIRECT={
+181194:[DOD+'1551634'],181534:[DOD+'1376276'],181529:[DOD+'1555403'],181532:[DOD+'1427300'],181531:[DOD+'1601143'],181697:[DOD+'1421206'],181698:[DOD+'1436858'],182160:[DOD+'1703504'],182448:[DOD+'1374534'],182452:[DOD+'1467186'],182444:[DOD+'1517316'],182882:[DOD+'2753440'],183046:[DOD+'1368864'],182879:[DOD+'1551540'],183292:[DOD+'2758798'],189911:[DOD+'3218830'],190734:[DOD+'3298693'],192255:[DOD+'3390166'],193112:[DOD+'3453039'],193114:[DOD+'3443876'],
+183994:[NMH+'nutritional-recommendations-for-cancer-survivorship'],185190:[NMH+'harnessing-the-power-of-gut-microbiota-for-optimal-health'],186397:[NMH+'expert-insights-mastering-the-recipe-builder-for-blenderized-tube-feeding-btf'],187048:[NMH+'bridging-the-gap-mastering-continuity-of-care-for-the-tube-fed-patient-discharged-to-home'],187687:[NMH+'beyond-hot-flashes-menopause-symptoms-health-impacts-and-lifestyle-choices'],188788:[NMH+'nutrition-showdown-enteral-vs-parenteral-which-is-best-for-my-patient'],189736:[NMH+'nutritional-therapy-for-the-complex-pediatric-patient'],190191:[NMH+'sharpen-your-skills-in-skin-health-assessment'],190667:[NMH+'management-of-sarcopenia-sarcopenia-obesity-in-older-adults-optimizing-outcomes-through-lifestyle-interventions'],190669:[NMH+'critical-care-nutrition-where-do-we-stand-and-what-should-we-do'],191192:[NMH+'nutritional-management-of-adults-with-diabetes-on-glp-1-therapy'],192085:[NMH+'optimizing-nutrition-and-lifestyle-care-for-patients-on-glp-1-therapies-expert-consensus-insights'],192267:[NMH+'rethinking-nutrition-the-impact-of-plant-based-diets-on-health-and-environmental-sustainability'],192701:[NMH+'elevate-your-eoe-knowledge-practical-guidelines-for-future-focused-healthcare'],193810:[NMH+'the-immunonutrition-advantage-improving-surgical-outcomes'],187833:[NMH+'aspen-2025-corporate-symposium-table-to-tube-nutritional-strategies-to-promote-microbiome-health-and-gi-tolerance-across-healthcare-settings'],191335:[NMH+'from-evidence-to-action-navigating-peptide-based-formulas'],192192:[NMH+'aspen-2026-corporate-symposium-hot-topics-2026-contemporary-nutrition-issues'],192194:[NMH+'aspen-2026-corporate-symposium-from-survival-to-recovery-rebuilding-metabolism-after-critical-illness'],183966:[NMH+'breaking-down-protein-in-pediatric-food-allergy-a-conversation-with-experts'],
+191380:[BD+'from-clinic-to-kitchen-applying-culinary-medicine-in-practice/'],190096:[BD+'ethics-in-action-applying-the-academy-code-of-ethics/'],190003:[BD+'free-webinar-iddsi-diet-orders-person-centered-care/'],189551:[BD+'providing-culturally-sensitive-nutrition-care-the-power-of-humility-in-practice-webinar/'],187517:[BD+'emergency-and-disaster-preparedness-for-food-and-nutrition-professionals-webinar/'],186517:[BD+'evidence-based-nutrition-for-wound-healing-and-malnutrition-part-2-new-insights-into-malnutrition-assessment-and-intervention/'],186640:[BD+'evidence-based-nutrition-for-wound-healing-and-malnutrition/'],185602:[BD+'artificial-nutrition-support-for-adults-through-the-continuum-of-care-part-ii-parenteral-nutrition-webinar/'],180979:[BD+'enhancing-revenue-for-rdns-demonstrates-value-for-expanded-scope-of-practice-and-increases-access-to-care/'],185600:[BD+'enteral-nutrition-webinar-adult-care-support/'],180144:[BD+'putting-the-s-back-in-iddsi/'],
+191799:[SOY+'newsletter/vol-34-no-2',SOY+'quiz/vol-34-no-2'],190743:[SOY+'newsletter/vol-34-no-1',SOY+'quiz/vol-34-no-1'],189683:[SOY+'newsletter/vol-33-no-4',SOY+'quiz/vol-33-no-4'],188735:[SOY+'newsletter/vol-33-no-3',SOY+'quiz/vol-33-no-3'],187693:[SOY+'newsletter/vol-33-no-2',SOY+'quiz/vol-33-no-2'],186210:[SOY+'newsletter/vol-33-no-1',SOY+'quiz/vol-33-no-1'],186186:[SOY+'newsletter/vol-32-no-3',SOY+'quiz/vol-32-no-3'],186163:[SOY+'newsletter/vol-32-no-2',SOY+'quiz/vol-32-no-2'],185649:[SOY+'newsletter/vol-32-no-4',SOY+'quiz/vol-32-no-4'],
+192689:[DCN+'nutrition-for-head-and-neck-cancer/'],192341:[DCN+'science-and-practical-benefits-evoo/'],191522:[DCN+'harnessing-authenticity-in-dietetics/'],191196:[DCN+'ethical-dilemmas-in-enteral-formula-intolerance/'],191122:[DCN+'gut-health-unlocked-science-personalization-and-client-centered-counseling/'],190660:[DCN+'journal-club-peptide-based-enteral-nutrition/'],190267:[DCN+'farm-to-flavor-future-of-dairy-nutrition-deliciousness/'],186571:[DCN+'ultra-processed-foods-research-and-reality/'],
+182984:[BOB+'gut-instincts-mastering-common-gi-complaints-in-infants'],185744:[BOB+'perinatal-nutrition-for-practitioners-improving-outcomes-for-mothers-and-babies'],186724:[BOB+'2024-infant-feeding-roundup-new-research-guidelines-and-hot-topics'],190917:[BOB+'the-science-of-starting-solids-practical-guidance-for-pediatric-clinicians'],193522:[BOB+'infant-formula-ingredients-understanding-the-changing-landscape'],193967:[BOB+'the-infant-feeding-reality-the-why-of-combo-feeding'],194289:[BOB+'the-mechanics-of-combo-feeding-tools-strategies-and-special-scenarios'],193744:['https://healthcare.hibobbie.com/supporting-bottle-feeding'],
+188015:[OLD+'whole-grain-milling-future-nutrition-security/'],187915:[OLD+'biodiversity-in-the-mediterranean-diet-exploring-the-impact-of-naturally-gluten-free-whole-grains/'],187911:[OLD+'understanding-whole-grain-food-processing-and-the-limitations-of-the-nova-classification-system/'],187789:[OLD+'leveraging-whole-grains-to-reduce-healthcare-spending/'],185109:[OLD+'meeting-dietary-fiber-recommendations-in-a-latin-american-heritage-diet/'],
+189720:['https://pork.org/?p=11653'],187360:['https://pork.org/?p=10887'],190735:['https://www.usdairy.com/news-articles/webinar-the-dairy-matrix-fat-function-and-health'],
+188697:['https://hcp.kendamil.com/pages/webinar-nutrition-supplements'],189629:['https://hcp.kendamil.com/pages/webinar-toddler-transitions'],
+186627:['https://alissa-rumsey-e-courses.thinkific.com/courses/Insurance-Credentialing-101'],181491:['https://helmpublishing.com/pages/free-resources']};
+const LINKFIX={an5:'https://www.anhi.org/education/course-catalog/series/skin-integrity-series',c186798_64:'https://www.anhi.org/education/course-catalog/course/1646083ABDD6422BACC7FEBFDEC012680',c181817_142:'https://www.anhi.org/education/course-catalog/course/103741EB901241929C4B42C4028CC4730'};
+const PROVFIX={189629:'Kendamil',181491:'Helm Publishing'};
+const SBNUM={sb275:'185904',sb258:'182411',sb260:'183256',sb269:'185471',sb281:'187206',sb286:'188572',sb287:'188688',sb298:'190522',sb299:'190523',sb300:'190785',sb301:'190617',sb305:'191946',sb306:'191546'};
+const TOP={diabetes:'Diabetes & weight',gut:'Gut health',peds:'Kids & pregnancy',onc:'Cancer care',clin:'Hospital & clinical',aging:'Healthy aging',plant:'Plant-based & sports',foods:'Foods & labels',biz:'Business & career',ethics:'Ethics & equity'};
+const TAG={sb275:'onc foods',sb258:'foods',sb260:'plant',sb269:'plant',sb276:'peds',sb281:'foods',sb286:'diabetes',sb287:'gut',sb298:'gut',sb299:'diabetes',sb300:'diabetes',sb301:'peds',sb305:'foods',sb306:'foods',sb317:'foods',sb319:'gut foods',an1:'clin',an2:'peds',an3:'diabetes',an4:'peds diabetes',an5:'clin',an6:'clin',an7:'clin',an8:'onc',an9:'onc',an10:'aging onc diabetes',an11:'peds',an12:'foods',an13:'peds',an14:'clin',an15:'clin',an16:'aging',an17:'peds',an18:'clin',an19:'peds',an20:'peds',an21:'clin',an22:'diabetes aging',an23:'diabetes',an24:'clin',an25:'clin',an26:'clin',an27:'clin',an28:'onc aging',an29:'aging',an30:'peds',an31:'gut',an32:'peds',an33:'peds',an34:'peds',an35:'gut peds',an36:'diabetes',an37:'gut',an38:'',an39:'peds gut',an40:'peds',tms1:'clin gut'};
+
+const KEY='cdr-planner-v1';
+let S={cred:'dtr',done:{},logged:{},cert:{},dates:{},mine:[],todo:{},show:'',src:'all',topics:[],fmt:'all'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
+const PK=['cred','done','logged','cert','dates','mine','todo','todoV','steps','stepsSeen','topics','fmt','setupDone','updated'];
+const pick=o=>Object.fromEntries(PK.filter(k=>k in o).map(k=>[k,o[k]]));
+let last='',rdoc=null,rtimer=null;const open=new Set();
+const $=i=>document.getElementById(i);
+const syncMsg=t=>{const e=$('sync');if(e)e.textContent=t};
+const save=()=>{
+  const j=JSON.stringify(pick(S));if(j===last)return;
+  if(last)S.updated=Date.now();last=JSON.stringify(pick(S));
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(rdoc){clearTimeout(rtimer);rtimer=setTimeout(()=>rdoc.set({p:JSON.stringify(pick(S))}).then(()=>syncMsg('Also saved to your Claude account, so it\u2019s on any device where you sign in.')).catch(()=>syncMsg('Saved on this device. (Couldn\u2019t reach your Claude account just now.)')),800)}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>{const[y,m,dd]=d.split('-');return M[m-1]+' '+(+dd)+', '+y};
+const KW={diabetes:/diabet|obes|weight|glp|bariatric|insulin|incretin|metabolic health|carbohydrate/i,gut:/gut|gastro|microbio|\bibs\b|fodmap|crohn|bowel|prebiotic|eosinophil|\beoe\b|dgbi|intestin|\bhmo|oligosacch|dysbiosis|ileostomy|digestive/i,peds:/pediatric|infant|child|neonat|nicu|breastfeed|human milk|formula tech|baby|babies|toddler|preterm|maternal|pregnan|perinatal|adolescen|newborn|weaning|solids|growth|pku|propionic|urea cycle|pompe|glycogen|fatty acid oxidation|inborn|lactation|bottle|combo feeding|gestation|fenton|young children|kids/i,onc:/cancer|oncolog/i,clin:/enteral|parenteral|tpn|tube|\bicu\b|critical|hospital|wound|pressure|skin|malnutrition|physical exam|refeeding|surgery|surgical|\beras\b|kidney|ckd|renal|liver|heart failure|pulmonary|respiratory|brain injury|iddsi|long-term care|laboratory|nitrogen|end of life|nutrition support|nutrition care process|intolerance|acutely ill|peptide/i,aging:/older|aging|sarcopenia|frailty|muscle|long-term care|menopause|hydration in/i,plant:/plant|soy|olive|evoo|mediterranean|whole grain|oats|sport|performance/i,foods:/food|dairy|pork|label|oils?\b|honey|processed|culinary|grain|fiber|frozen|kitchen|fats|seed oil|milling|nova/i,biz:/business|private practice|revenue|insurance|client retention|workforce|work environment|work culture|conflict|bullying|leadership|stronger teams|healthcare teams|self-care|resilience|foundations of trust|rapport|motivational|authenticity|difficult conversations|health economics|\bai\b|recertification|disaster|scope of practice/i};
+const autotag=(t,eth)=>{const s=Object.keys(KW).filter(k=>KW[k].test(t));if(eth)s.push('ethics');return s};
+const BASE=(()=>{
+  const sb=C.map(c=>({id:c[0],src:c[1],t:c[2],cp:c[3],eth:c[4],exp:c[5],a:c[6],q:c[7],prov:c[1]==='sb'?'Sound Bites':'Abbott (ANHI)',num:SBNUM[c[0]]||''}));
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const pre=s=>norm(s.split(':')[0]);const anhis=sb.filter(x=>x.src==='anhi'),taken=new Set();
+  const findA=t=>{const n=norm(t),p=pre(t);const h=anhis.find(x=>!taken.has(x.id)&&(norm(x.t)===n||(x.t.includes(':')&&pre(x.t)===p)||(!x.t.includes(':')&&x.t.length>15&&(n.startsWith(norm(x.t))||p===norm(x.t)))));if(h)taken.add(h.id);return h};
+  const used=new Set(Object.values(SBNUM)),out=[];
+  CDRRAW.split('\n').forEach((l,n)=>{const [num,pv,cp,ex,fl,...tt]=l.split('|');const t=tt.join('|');if(used.has(num)&&CDRP[+pv]==='Sound Bites')return;
+    const exp=ex.slice(0,4)+'-'+ex.slice(4,6)+'-'+ex.slice(6,8),eth=fl==='E'?'Ethics':fl==='H'?'Health equity':'';
+    const fx={'191105':'an31','190874':'an35'}[num];const hit=fx?anhis.find(x=>x.id===fx):CDRP[+pv]==='Abbott (ANHI)'&&findA(t);
+    if(hit){hit.exp=hit.exp||exp;hit.num=num;hit.t=t;if(eth&&!hit.eth)hit.eth=eth;return}
+    let prov=PROVFIX[num]||CDRP[+pv];const isA=prov==='Abbott (ANHI)';const D=isA?[ANHI]:DIRECT[num];if(!D||(num==='186627'&&prov!=='Alissa Rumsey'))return;out.push({id:'c'+num+(n?'_'+n:''),src:prov==='Sound Bites'?'sbx':prov==='Abbott (ANHI)'?'anhi':'cdr',t,cp:+cp,eth,exp,a:D[0],q:D[1]||'',prov,num,direct:isA?0:1})});
+  return sb.concat(out).map(x=>x.id==='an1'?{...x,a:'https://www.anhi.org/education/course-catalog/course/69C40F838654434B89F919938E345695',direct:1}:x.src==='anhi'&&anhiURL(x.t)?{...x,a:anhiURL(x.t),direct:1}:x).filter(x=>x.src!=='anhi'||x.direct).map(x=>LINKFIX[x.id]?{...x,a:LINKFIX[x.id]}:x).map(x=>({...x,tags:[...new Set([...(TAG[x.id]||'').split(' ').filter(Boolean),...autotag(x.t,x.eth)])]}));
+})();
+const FEAT=[];
+const FEATIDS=['an1'];
+const all=()=>FEAT.concat(BASE).concat(S.mine.map(m=>({...m,src:'mine',tags:m.eth?['ethics']:[],prov:'Added by you'})));
+const ethDone=()=>all().some(i=>i.eth&&S.done[i.id]);
+function score(i){let s=0;if(i.eth&&!ethDone())s+=i.id==='sb275'?2:1;if(S.topics.some(t=>i.tags.includes(t)))s+=4;if(S.fmt==='listen'&&/^sb/.test(i.src))s+=3;if(S.fmt==='course'&&(i.src==='anhi'||i.src==='cdr'))s+=3;return s+i.cp/20}
+function plan(items,goal){
+  const td=today(),live=items.filter(i=>!(i.exp&&i.exp<td)&&(i.src!=='tms'||S.done[i.id])),ids=new Set();let sum=0;
+  const add=i=>{if(!ids.has(i.id)){ids.add(i.id);sum+=i.cp}};
+  live.filter(i=>S.done[i.id]||S.todo[i.id]).forEach(add);
+  if(!live.some(i=>i.eth&&ids.has(i.id))){const e=live.filter(i=>i.eth).sort((a,b)=>score(b)-score(a))[0];if(e)add(e)}
+  live.filter(i=>!ids.has(i.id)).sort((a,b)=>score(b)-score(a)||(a.exp||'9').localeCompare(b.exp||'9')).forEach(i=>{if(sum<goal)add(i)});
+  return {ids,sum};
+}
+const PROVF={'Sound Bites':'Sound Bites Inc.','Abbott (ANHI)':'Abbott Nutrition Health Institute'};
+const acct=i=>/^sb/.test(i.src)?'No account needed':i.src==='anhi'?'Free account needed':i.src==='mine'?'':'May need a free account';
+const gsearch=i=>'https://www.google.com/search?q='+encodeURIComponent('"'+i.t+'" '+(i.prov||'')+' CPEU');
+const usd=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return (+m)+'/'+(+dd)+'/'+y};
+const MK={'Journal article':'200 Professional Reading','Webinar':'172 or 173 (live) · 175 if recorded. Check the certificate','Conference':'172 or 173. Check the certificate'};
+const fields=i=>[['Activity type',(i.src==='sb'||i.src==='sbx'||i.src==='feat')?'741 CDR CPEU Prior Approved Enduring':i.src==='mine'&&MK[i.kind]?MK[i.kind]:'As on your certificate'],['Date',usd(S.dates[i.id])],['Title',i.src==='sb'?'Sound Bites Podcast Episode '+i.t:i.t],['Provider',i.src==='mine'?(i.kind==='Journal article'?'The journal\u2019s name':'As on certificate'):PROVF[i.prov]||i.prov],...(i.num?[['CDR activity #',i.num]]:[]),['CPE units',String(i.cp)],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked']];
+const links=i=>i.src==='feat'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Sign up (interest form)</a>`:i.src==='sb'?(i.id==='sb258'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen: part 1 (258)</a><a class="ghost" href="https://open.spotify.com/episode/1uGjCeA4z1PkQYu7dqgzSn" target="_blank" rel="noopener">Listen: part 2 (259)</a>`:`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen on Spotify</a>`)+`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:i.src==='mine'||!i.a?'':`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">${i.q?'Open course':'Open course + quiz'}</a>`+(i.q?`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:'');
+function body(i){
+  const howto=i.src==='feat'?'<p class="how1">Fill in the interest form on the course page. The Mast Cell Disease Society emails you how to register, and whether there\u2019s a cost. Then watch the videos and do the pre-test and post-test.</p>':i.src==='anhi'?'<p class="how1">Free ANHI account (pick Dietitian). Watch, then take the quiz at the end of the course.</p>':i.src==='sb'?'<p class="how1">No account needed. Listen, take the quiz, download the certificate.</p>':i.src==='sbx'?'<p class="how1">No account needed. Find it on the Sound Bites free CEUs page, listen, take the quiz.</p>':i.src==='cdr'?(i.q?'<p class="how1">Read or watch, then take the quiz for your certificate.</p>':'<p class="how1">May need a free account. Quiz is at the end of the course.</p>'):'';
+  if(!S.done[i.id])return `<div class="links">${links(i)}</div>${howto}${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
+  return `<div class="links">${links(i)}</div>
+  <label class="step"><input type="checkbox" data-k="cert" data-id="${esc(i.id)}" ${S.cert[i.id]?'checked':''}> Certificate saved in my CDR Certificates folder</label>
+  <label class="step"><input type="checkbox" data-k="logged" data-id="${esc(i.id)}" ${S.logged[i.id]?'checked':''}> Logged in myCDR</label>
+  ${S.logged[i.id]?'':`<div class="entry"><b>Copy into myCDR · Add an Activity</b>
+    <div class="f"><span>Date finished</span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished"><span></span></div>
+    ${fields(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v||'—')}</span>${v&&!/^(As |Tick|Leave|The journal|17\d or)/.test(v)?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}</div>`}
+  ${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
+}
+const WEB=['Nestle Health Science','Becky Dorner & Associates','Dietitian Connection','Bobbie','Oldways','National Pork Board','Kendamil','National Dairy Council'];
+const kindOf=i=>i.prov==='Soy Connection'||i.prov==='Helm Publishing'?'course (reading)':WEB.includes(i.prov)?'webinar':'course';
+function render(){
+  const goal=S.cred==='rd'?75:50,items=all(),td=today();
+  const done=items.filter(i=>S.done[i.id]).reduce((s,i)=>s+i.cp,0),eth=ethDone();
+  $('done').textContent=+done.toFixed(2);$('goal').textContent=goal;
+  $('left').textContent=+done.toFixed(2);
+  $('fill').style.width=Math.min(100,done/goal*100)+'%';
+  $('eth').textContent='Ethics/equity: '+(eth?'done':'not yet');$('eth').className=eth?'ok':'no';
+  document.querySelectorAll('.credbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.cred));
+  $('credl').textContent=S.cred.toUpperCase();
+  const inTodo=i=>S.todo[i.id]&&!S.done[i.id];
+  const listed=items.filter(i=>S.done[i.id]||S.todo[i.id]);
+  const lsum=listed.reduce((s,i)=>s+i.cp,0),todoN=items.filter(inTodo).length,doneN=items.filter(i=>S.done[i.id]).length;
+  if(!S.show)S.show=todoN?'todo':'all';
+  [...$('show').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.show));
+  $('ntodo').textContent=todoN?'('+todoN+')':'';$('ndone').textContent=doneN?'('+doneN+')':'';
+  $('listed').textContent=+lsum.toFixed(2);$('plan').style.width='0%';
+  const ehI=listed.filter(i=>i.eth),ehCP=+ehI.reduce((s,i)=>s+i.cp,0).toFixed(2);
+  const hrsOK=lsum>=goal-1e-9,ehOK=ehCP>=1,owe=items.filter(i=>S.done[i.id]&&(!S.cert[i.id]||!S.logged[i.id]));
+  const short=+Math.max(0,goal-lsum).toFixed(2);
+  $('next').innerHTML=(owe.length?`<div class="alert">${owe.length} finished course${owe.length>1?'s':''} still to save or log. Open the Done list.</div>`:'')+
+   `<div class="cnt"><div><div class="big">${+lsum.toFixed(2)} <span class="of">of ${goal} CPEU planned</span></div>
+   <div class="bar"><i style="width:${Math.min(100,lsum/goal*100)}%"></i><b style="width:${Math.min(100,done/goal*100)}%"></b></div>
+   <div class="ends1">${+done.toFixed(2)} done · ${hrsOK?'<span class="ok3">✓ Hours covered</span>':short+' more to add'}</div></div>
+   <div class="ehl ${ehOK?'ok3':'no3'}">${ehOK?'✓ Ethics or health equity covered':ehCP?`✗ Ethics or health equity: add ${+(1-ehCP).toFixed(2)} more CPEU`:'✗ Ethics or health equity: add 1 CPEU'}</div>
+   <div class="verdict">${hrsOK&&ehOK?(done>=goal&&ethDone()?'All done. Submit your Activity Log in myCDR and do the self-assessment.':'Your list meets the requirements. Work through To do.'):''}</div></div>`;
+  const st=S.steps||{},logN=items.filter(i=>S.done[i.id]&&S.logged[i.id]).length,ready=done>=goal-1e-9&&ethDone();
+  const MY='https://secure.eatright.org/v14pgmlib/prd/mycdr.html',nst=(st.lp?1:0)+(doneN&&logN===doneN&&ready?1:0)+(st.sub?1:0);
+  $('stepsum').textContent=nst+' of 3 done';
+  $('stepsin').innerHTML=`<div class="ms"><input type="checkbox" data-step="lp" ${st.lp?'checked':''} aria-label="Learning Plan done"><div><b>1. Learning Plan</b><p class="lab">Do this first, before you log anything. You only do it once per cycle. In myCDR, open Step 1 and follow the Learning Plan builder.</p></div></div>
+  <div class="ms"><input type="checkbox" disabled ${doneN&&logN===doneN&&ready?'checked':''} aria-label="Courses logged (ticks itself)"><div><b>2. Log your courses</b><p class="lab">Ticks itself once every finished course is logged and you\u2019ve reached your total. ${doneN?`<span class="${logN===doneN?'ok2':''}">${logN} of ${doneN} finished course${doneN>1?'s':''} logged.</span> `:''}Open a course in Done for the fields to copy into Record your Activities.</p></div></div>
+  <div class="ms"><input type="checkbox" data-step="sub" ${st.sub?'checked':''} ${ready||st.sub?'':'disabled'} aria-label="Activity Log submitted"><div><b>3. Submit your Activity Log, then the Self-Assessment</b><p class="lab">${ready?'<span class="ok2">You\u2019ve reached your total. Submit now.</span> ':'Unlocks when you\u2019ve finished your total and the ethics or health equity credit. '}The short Self-Assessment opens right after you submit. Finish and submit by May 31 of your final year.</p></div></div>
+  <p class="lab" style="margin:8px 0 0"><a href="${MY}" target="_blank" rel="noopener">Open myCDR</a></p>`;
+  if(!S.stepsSeen&&!st.lp)$('mysteps').open=true;
+  const qv=($('q').value||'').trim().toLowerCase(),pvf=$('prov').value;
+  const words=qv.split(/\s+/).filter(Boolean);
+  const ehv=$('ehf').getAttribute('aria-pressed')==='true'?'any':'',fv=$('fmtf').value;const fmtOf=i=>i.src==='mine'?'':i.src==='sb'||i.src==='sbx'?'podcast':i.src==='feat'?'course':kindOf(i).startsWith('course')?'course':kindOf(i);
+  const match=i=>{if(pvf&&i.prov!==pvf)return false;if(fv&&fmtOf(i)!==fv)return false;if(ehv&&!(ehv==='any'?i.eth:new RegExp(ehv,'i').test(i.eth||'')))return false;if(!words.length)return true;const hay=(i.t+' '+(i.prov||'')+' '+(i.eth||'')+' '+i.tags.map(t=>TOP[t]).join(' ')).toLowerCase();return words.every(w=>hay.includes(w))};
+  let rows=items.filter(i=>S.show==='all'?true:S.show==='done'?S.done[i.id]:inTodo(i)).filter(match);
+  if(S.show==='all')rows=rows.filter(i=>!(i.exp&&i.exp<td)||S.done[i.id]);
+  const filt=!!(qv||pvf||ehv||fv),cpS=r=>+r.reduce((s,i)=>s+i.cp,0).toFixed(2),clr=filt?' <button type="button" class="linkbtn" id="clrf">Clear filters</button>':'';
+  const tot=S.show==='todo'?todoN:S.show==='done'?doneN:0,ofT=filt&&S.show!=='all'?` of your ${tot}`:'',fnote=filt&&S.show!=='all'?' (filters on)':'';
+  $('plannote').innerHTML=(S.show==='all'?`${rows.length} free ${({podcast:'podcast',webinar:'webinar'})[fv]||'course'}${rows.length===1?'':'s'} · ${cpS(rows)} CPEU · tap Add to put one on your To do list.`:S.show==='todo'?(rows.length?`Showing ${rows.length}${ofT} to do${fnote} · ${cpS(rows)} CPEU. Tick the box when you finish one.`:(filt?'None of your To do match the filters.':'Nothing to do yet. Tap All and add the courses you want.')):(rows.length?`Showing ${rows.length}${ofT} finished${fnote}. Open each one to save the certificate and log it.`:(filt?'None of your finished courses match the filters.':'Courses you finish show up here.')))+clr;
+  const showFeat=S.show==='all'&&!qv&&!pvf&&!ehv&&!fv;const fl=FEATIDS.map(id=>items.find(x=>x.id===id)).filter(Boolean);if(showFeat)rows=fl.concat(rows.filter(i=>!FEATIDS.includes(i.id)));
+  $('list').innerHTML=rows.map((i,ix)=>(showFeat&&ix===0?'<li class="fhead">Featured</li>':'')+(showFeat&&ix===fl.length?'<li class="fhead">All courses</li>':'')+(()=>{
+    const expd=i.exp&&i.exp<td,isOpen=open.has(i.id)||(S.done[i.id]&&(!S.cert[i.id]||!S.logged[i.id]));
+    const who=i.src==='feat'?'<span class="tag">★ Featured</span> · '+esc(i.prov)+' · register interest':i.src==='sb'||i.src==='sbx'?'Free podcast · Sound Bites':i.src==='mine'?'Added by you':'Free '+kindOf(i)+' · '+esc(i.prov);
+    const status=S.done[i.id]?(S.logged[i.id]?'<span class="ok">Logged</span>':'<span class="tag">To log</span>'):'';
+    const whoF=FEATIDS.includes(i.id)&&i.src!=='feat'?'<span class="tag">★ Featured</span> · '+who:who;
+    const meta=[status,i.eth?`<span class="tag">${esc(i.eth)}</span>`:'',whoF,i.exp?(expd?'<span class="tag">Expired</span>':'until '+fmt(i.exp)):''].filter(Boolean).join(' · ');
+    return `<li class="row${i.eth?' iseth':''}${S.done[i.id]?' isdone':''}${FEATIDS.includes(i.id)&&showFeat?' isfeat':''}"><div class="rh">
+      <input type="checkbox" class="chk" data-k="done" data-id="${esc(i.id)}" ${S.done[i.id]?'checked':''} aria-label="Done: ${esc(i.t)}">
+      <div data-tg="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.t)}</div><div class="meta">${meta}</div></div>
+      <div class="cp">${i.cp}</div>
+      ${S.done[i.id]||i.src==='mine'?'<span></span>':`<button class="add" type="button" data-add="${esc(i.id)}" aria-pressed="${!!S.todo[i.id]}">${S.todo[i.id]?(S.show==='todo'?'Remove':'✓ Added'):'+ Add'}</button>`}
+      <button class="tog" data-tg="${esc(i.id)}" aria-expanded="${isOpen}" aria-label="Details">${isOpen?'⌃':'⌄'}</button></div>
+      ${isOpen?`<div class="body">${body(i)}</div>`:''}</li>`})()).join('')||'<li class="row"><p class="lab" style="padding:12px 0">Nothing here yet.</p></li>';
+  save();
+}
+function route(){const v=['plan','guide','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'plan';document.querySelectorAll('[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));document.querySelectorAll('.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+let setupOpen=false;
+document.addEventListener('click',e=>{const b=e.target.closest('.credbtn');if(!b)return;S.cred=b.dataset.c;render()});
+(()=>{const c={};FEAT.concat(BASE).forEach(i=>{c[i.prov]=(c[i.prov]||0)+1});$('prov').innerHTML='<option value="">All providers</option>'+Object.keys(c).sort((a,b)=>c[b]-c[a]).map(p=>`<option value="${esc(p)}">${esc(p)} (${c[p]})</option>`).join('')})();
+let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,150)});$('prov').addEventListener('change',render);$('plannote').addEventListener('click',e=>{if(e.target.id!=='clrf')return;$('q').value='';$('prov').value='';$('fmtf').value='';$('ehf').setAttribute('aria-pressed','false');render()});
+$('ehf').addEventListener('click',()=>{const b=$('ehf');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');render()});$('fmtf').addEventListener('change',render);
+$('next').addEventListener('click',async e=>{if(e.target.id!=='qbak')return;const c='CDR1-'+enc(pick(S));try{await navigator.clipboard.writeText(c);e.target.textContent='Copied ✓ Paste it in your Notes'}catch(x){$('bcode').value=c;location.hash='#settings';$('bmsg').textContent='Copy the code in the box above and keep it in your Notes.'}});
+
+$('stepsin').addEventListener('change',e=>{const k=e.target.dataset.step;if(!k)return;S.steps={...(S.steps||{}),[k]:e.target.checked};render()});
+$('mysteps').addEventListener('toggle',()=>{if(!$('mysteps').open)S.stepsSeen=1});
+$('show').addEventListener('click',e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(!s)return;S.show=s;render()});
+$('list').addEventListener('change',e=>{
+  const dd=e.target.dataset.date;if(dd){S.dates={...S.dates,[dd]:e.target.value};render();return}
+  const k=e.target.dataset.k,id=e.target.dataset.id;if(!k)return;
+  S[k]={...S[k],[id]:e.target.checked};
+  if(k==='done'&&e.target.checked&&!S.dates[id])S.dates={...S.dates,[id]:today()};
+  if(k==='logged'&&e.target.checked&&S.cert[id])open.delete(id);
+  render()});
+$('list').addEventListener('click',async e=>{
+  const ad=e.target.closest('[data-add]');if(ad){const id=ad.dataset.add,t={...S.todo};t[id]?delete t[id]:t[id]=true;S.todo=t;render();return}
+  const g=e.target.closest('[data-tg]');if(g){const id=g.dataset.tg;open.has(id)?open.delete(id):open.add(id);render();return}
+  const d=e.target.dataset.del;if(d){S.mine=S.mine.filter(m=>m.id!==d);delete S.done[d];delete S.logged[d];render();return}
+  const v=e.target.dataset.copy;if(v==null)return;try{await navigator.clipboard.writeText(v);e.target.textContent='Copied';e.target.classList.add('okd')}catch(x){e.target.textContent='Select text'}setTimeout(()=>{e.target.textContent='Copy';e.target.classList.remove('okd')},1500)});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pt').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text to copy'}setTimeout(()=>$('copy').textContent='Copy prompt for Claude',2000)};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+$('bcopy').onclick=async()=>{const c='CDR1-'+enc(pick(S));try{await navigator.clipboard.writeText(c);$('bmsg').textContent='Copied! Now paste it into an email to yourself.'}catch(e){$('bcode').value=c;$('bcode').select();$('bmsg').textContent='Copy the code in the box above.'}};
+$('brest').onclick=()=>{try{const v=$('bcode').value.trim().replace(/^CDR1-/,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o.done!=='object')throw 0;S={...S,...pick(o),updated:Date.now()};$('bcode').value='';$('bmsg').textContent='Progress restored.';render()}catch(e){$('bmsg').textContent='That code didn\u2019t work. Check you copied all of it.'}};
+syncMsg('Saved only on this device. Nothing is sent to anyone.');
+(async()=>{try{const dk=await window.claude?.use?.('desktop');if(!dk)return;
+  if(dk.fs){$('dinst').textContent='You\u2019re already using the desktop app version.';return}
+  const st=await dk.install?.state?.();
+  if(st==='available'){$('dbtnrow').hidden=false;$('dinst').textContent='Click Install as desktop app below.';$('dbtn').onclick=async()=>{try{await dk.install.request()}catch(e){}}}
+  else if(st==='installed'&&dk.install.open){$('dbtnrow').hidden=false;$('dbtn').textContent='Open the desktop app';$('dinst').textContent='It\u2019s already installed on this computer.';$('dbtn').onclick=()=>dk.install.open()}
+}catch(e){}})();
+window.claude?.hot?.snapshot?.(()=>S);
+const migrate=()=>{if(!S.todoV){S.todo={};S.todoV=1}};
+const start=d=>{if(d&&d.done)S={...S,...d};if(!S.todo)S.todo={};migrate();route();render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
