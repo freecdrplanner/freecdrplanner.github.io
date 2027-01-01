@@ -1040,8 +1040,8 @@ const MK={'Journal article':'200 Professional Reading','Webinar':'172 or 173 (li
 const typeOf=i=>i.src==='mine'?(MK[i.kind]||'As on your certificate'):'741 CDR CPEU Prior Approved Enduring'+(i.src==='sb'||i.src==='sbx'?' (older cycles may show 700 Self-study Audio-based)':' (older cycles may show a 700s self-study type)');
 const titleOf=i=>i.src==='sb'?'Sound Bites Podcast Episode '+i.t:i.t;
 const provOf=i=>i.src==='mine'?(i.kind==='Journal article'?'The journal\u2019s name':'As on certificate'):PROVF[i.prov]||i.prov;
-const fields=i=>i.src==='mine'?[['Activity type',typeOf(i),0],['Title',titleOf(i),1],['Provider',provOf(i),0],['CPE units',String(i.cp),1],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked',0]]:[['Activity type',typeOf(i),0]];
-const checks=i=>[...(i.num?[['CDR activity #',i.num]]:[]),['CPE units',String(i.cp)],['Ethics/HE box',i.eth?'Ticked ('+i.eth+')':'Unticked']];
+const fields=i=>i.src==='mine'?[['Activity type',typeOf(i),0],['Title',titleOf(i),1],['Provider',provOf(i),0],['CPE units',String(i.cp),1],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked',0]]:[['Activity type',typeOf(i),0],['CPE units',String(i.cp),1]];
+const checks=i=>[['Activity title',titleOf(i)],['Activity provider',provOf(i)],...(i.num?[['CDR activity #',i.num]]:[]),['Ethics/HE box',i.eth?'Ticked ('+i.eth+')':'Unticked']];
 const fname=i=>{const d=S.dates[i.id]||'YYYY-MM-DD';let t=i.src==='sb'||i.src==='sbx'?'Sound Bites '+i.t:i.t;t=t.replace(/\([^)]*\)/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim();if(t.length>60)t=t.slice(0,60).replace(/\s+\S*$/,'');return [d,i.num,t,String(i.cp)+' CPEU'].filter(Boolean).join(' ')+'.pdf'};
 const links=i=>i.src==='feat'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Sign up (interest form)</a>`:i.src==='sb'?(i.id==='sb258'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen: part 1 (258)</a><a class="ghost" href="https://open.spotify.com/episode/1uGjCeA4z1PkQYu7dqgzSn" target="_blank" rel="noopener">Listen: part 2 (259)</a>`:`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen on Spotify</a>`)+`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:i.src==='mine'||!i.a?'':`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">${i.q?'Open course':'Open course + quiz'}</a>`+(i.q?`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:'');
 function body(i){
@@ -1052,9 +1052,9 @@ function body(i){
   ${S.cert[i.id]?'':`<div class="f fn"><span>File name</span><span>${esc(fname(i))}</span><button class="cb" type="button" data-copy="${esc(fname(i))}">Copy</button></div>`}
   <label class="step"><input type="checkbox" data-k="logged" data-id="${esc(i.id)}" ${S.logged[i.id]?'checked':''}> Logged in myCDR</label>
   ${S.logged[i.id]?'':`<div class="entry"><b>Fill in myCDR · Add an Activity</b>
-    <div class="f"><span>Date finished</span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished">${S.dates[i.id]?`<button class="cb" type="button" data-copy="${esc(usd(S.dates[i.id]))}">Copy</button>`:'<span></span>'}</div>
+    <div class="f"><span>Date finished</span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished"><span></span></div>
     ${fields(i).map(([k,v,c])=>`<div class="f"><span>${k}</span><span>${esc(v||'—')}</span>${v&&c?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}
-    ${i.src==='mine'?'':`<p class="lab mnote">myCDR usually fills in the title, provider, CPEUs and ethics box for prior-approved courses. Check these match:</p>
+    ${i.src==='mine'?'':`<p class="lab mnote">myCDR usually fills these in for prior-approved courses (its wording may differ a little). Check they match:</p>
     ${checks(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v)}</span>${k==='CDR activity #'?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}`}</div>`}
   ${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
 }
