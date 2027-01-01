@@ -146,6 +146,9 @@ main{padding:16px 0 48px}
 .step input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
 .entry{margin:8px 0 4px;background:var(--soft);padding:8px 12px;border-left:4px solid var(--red)}
 .entry b{font-size:13px}
+.entry .chk{margin:10px 0 2px;font-size:13px}
+.fn{margin:2px 0 6px;border-top:0}
+.fn span:nth-child(2){word-break:break-word;font-size:13px}
 .f{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:14px;border-top:1px solid var(--line)}
 .f>span:first-child{color:var(--mute)}
 .f input{min-height:36px;padding:0 8px;border:1.5px solid var(--line);background:var(--bg)}
@@ -1034,17 +1037,25 @@ const acct=i=>/^sb/.test(i.src)?'No account needed':i.src==='anhi'?'Free account
 const gsearch=i=>'https://www.google.com/search?q='+encodeURIComponent('"'+i.t+'" '+(i.prov||'')+' CPEU');
 const usd=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return (+m)+'/'+(+dd)+'/'+y};
 const MK={'Journal article':'200 Professional Reading','Webinar':'172 or 173 (live) · 175 if recorded. Check the certificate','Conference':'172 or 173. Check the certificate'};
-const fields=i=>[['Activity type',(i.src==='sb'||i.src==='sbx'||i.src==='feat')?'741 CDR CPEU Prior Approved Enduring':i.src==='mine'&&MK[i.kind]?MK[i.kind]:'As on your certificate'],['Date',usd(S.dates[i.id])],['Title',i.src==='sb'?'Sound Bites Podcast Episode '+i.t:i.t],['Provider',i.src==='mine'?(i.kind==='Journal article'?'The journal\u2019s name':'As on certificate'):PROVF[i.prov]||i.prov],...(i.num?[['CDR activity #',i.num]]:[]),['CPE units',String(i.cp)],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked']];
+const typeOf=i=>i.src==='mine'?(MK[i.kind]||'As on your certificate'):'741 CDR CPEU Prior Approved Enduring'+(i.src==='sb'||i.src==='sbx'?' (older cycles may show 700 Self-study Audio-based)':' (older cycles may show a 700s self-study type)');
+const titleOf=i=>i.src==='sb'?'Sound Bites Podcast Episode '+i.t:i.t;
+const provOf=i=>i.src==='mine'?(i.kind==='Journal article'?'The journal\u2019s name':'As on certificate'):PROVF[i.prov]||i.prov;
+const fields=i=>i.src==='mine'?[['Activity type',typeOf(i),0],['Date',usd(S.dates[i.id]),1],['Title',titleOf(i),1],['Provider',provOf(i),0],['CPE units',String(i.cp),1],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked',0]]:[['Activity type',typeOf(i),0],['Date',usd(S.dates[i.id]),1]];
+const checks=i=>[...(i.num?[['CDR activity #',i.num]]:[]),['CPE units',String(i.cp)],['Ethics/HE box',i.eth?'Ticked ('+i.eth+')':'Unticked']];
+const fname=i=>{const d=S.dates[i.id]||'YYYY-MM-DD';let t=i.src==='sb'||i.src==='sbx'?'Sound Bites '+i.t:i.t;t=t.replace(/\([^)]*\)/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim();if(t.length>60)t=t.slice(0,60).replace(/\s+\S*$/,'');return [d,i.num,t,String(i.cp)+' CPEU'].filter(Boolean).join(' ')+'.pdf'};
 const links=i=>i.src==='feat'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Sign up (interest form)</a>`:i.src==='sb'?(i.id==='sb258'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen: part 1 (258)</a><a class="ghost" href="https://open.spotify.com/episode/1uGjCeA4z1PkQYu7dqgzSn" target="_blank" rel="noopener">Listen: part 2 (259)</a>`:`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen on Spotify</a>`)+`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:i.src==='mine'||!i.a?'':`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">${i.q?'Open course':'Open course + quiz'}</a>`+(i.q?`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:'');
 function body(i){
   const howto=i.src==='feat'?'<p class="how1">Fill in the interest form on the course page. The Mast Cell Disease Society emails you how to register, and whether there\u2019s a cost. Then watch the videos and do the pre-test and post-test.</p>':i.src==='anhi'?'<p class="how1">Free ANHI account (pick Dietitian). Watch, then take the quiz at the end of the course.</p>':i.src==='sb'?'<p class="how1">No account needed. Listen, take the quiz, download the certificate.</p>':i.src==='sbx'?'<p class="how1">No account needed. Find it on the Sound Bites free CEUs page, listen, take the quiz.</p>':i.src==='cdr'?(i.q?'<p class="how1">Read or watch, then take the quiz for your certificate.</p>':'<p class="how1">May need a free account. Quiz is at the end of the course.</p>'):'';
   if(!S.done[i.id])return `<div class="links">${links(i)}</div>${howto}${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
   return `<div class="links">${links(i)}</div>
   <label class="step"><input type="checkbox" data-k="cert" data-id="${esc(i.id)}" ${S.cert[i.id]?'checked':''}> Certificate saved in my CDR Certificates folder</label>
+  ${S.cert[i.id]?'':`<div class="f fn"><span>File name</span><span>${esc(fname(i))}</span><button class="cb" type="button" data-copy="${esc(fname(i))}">Copy</button></div>`}
   <label class="step"><input type="checkbox" data-k="logged" data-id="${esc(i.id)}" ${S.logged[i.id]?'checked':''}> Logged in myCDR</label>
-  ${S.logged[i.id]?'':`<div class="entry"><b>Copy into myCDR · Add an Activity</b>
+  ${S.logged[i.id]?'':`<div class="entry"><b>Fill in myCDR · Add an Activity</b>
     <div class="f"><span>Date finished</span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished"><span></span></div>
-    ${fields(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v||'—')}</span>${v&&!/^(As |Tick|Leave|The journal|17\d or)/.test(v)?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}</div>`}
+    ${fields(i).map(([k,v,c])=>`<div class="f"><span>${k}</span><span>${esc(v||'—')}</span>${v&&c?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}
+    ${i.src==='mine'?'':`<p class="lab chk">myCDR usually fills in the title, provider, CPEUs and ethics box for prior-approved courses. Check these match:</p>
+    ${checks(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v)}</span>${k==='CDR activity #'?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}`}</div>`}
   ${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
 }
 const WEB=['Nestle Health Science','Becky Dorner & Associates','Dietitian Connection','Bobbie','Oldways','National Pork Board','Kendamil','National Dairy Council'];
