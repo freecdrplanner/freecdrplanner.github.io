@@ -1058,7 +1058,7 @@ function body(i){
   <label class="step"><input type="checkbox" data-k="logged" data-id="${esc(i.id)}" ${S.logged[i.id]?'checked':''}> Logged in myCDR</label>
   ${S.logged[i.id]?'':`<div class="entry"><b>Fill in myCDR · Add an Activity</b>
     ${i.num?`<div class="f anum"><span>CDR activity #</span><span>${esc(i.num)}</span><button class="cb" type="button" data-copy="${esc(i.num)}">Copy</button></div>`:''}
-    <div class="f"><span>Date finished<small class="dh">set when you ticked it done</small></span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished"><span></span></div>
+    <div class="f"><span>Date finished<small class="dh">set when you ticked it done</small></span><span>${esc(usd(S.dates[i.id])||'—')}</span><span></span></div>
     ${fields(i).map(([k,v,c])=>`<div class="f"><span>${k}</span><span>${esc(v||'—')}</span>${v&&c?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}
     ${i.src==='mine'?'':`<p class="lab mnote">myCDR usually fills these in for prior-approved courses (its wording may differ a little). Check they match:</p>
     ${checks(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v)}</span><span></span></div>`).join('')}`}</div>`}
