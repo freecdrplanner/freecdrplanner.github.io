@@ -146,6 +146,9 @@ main{padding:16px 0 48px}
 .step input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
 .entry{margin:8px 0 4px;background:var(--soft);padding:8px 12px;border-left:4px solid var(--red)}
 .entry b{font-size:13px}
+.anum{background:var(--sun);border-radius:var(--r-s);padding:6px 8px;margin:6px 0 2px;border-top:0;font-weight:700}
+.anum span:nth-child(2){font-size:18px}
+.dh{display:block;font-size:11px;color:var(--mute);font-weight:400}
 .entry .mnote{margin:10px 0 2px;font-size:13px}
 .fn{margin:2px 0 6px;border-top:0}
 .fn span:nth-child(2){word-break:break-word;font-size:13px}
@@ -1041,21 +1044,22 @@ const typeOf=i=>i.src==='mine'?(MK[i.kind]||'As on your certificate'):'741 CDR C
 const titleOf=i=>i.src==='sb'?'Sound Bites Podcast Episode '+i.t:i.t;
 const provOf=i=>i.src==='mine'?(i.kind==='Journal article'?'The journal\u2019s name':'As on certificate'):PROVF[i.prov]||i.prov;
 const fields=i=>i.src==='mine'?[['Activity type',typeOf(i),0],['Title',titleOf(i),1],['Provider',provOf(i),0],['CPE units',String(i.cp),1],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked',0]]:[['Activity type',typeOf(i),0],['CPE units',String(i.cp),1]];
-const checks=i=>[['Activity title',titleOf(i)],['Activity provider',provOf(i)],...(i.num?[['CDR activity #',i.num]]:[]),['Ethics/HE box',i.eth?'Ticked ('+i.eth+')':'Unticked']];
-const fname=i=>{const d=S.dates[i.id]||'YYYY-MM-DD';let t=i.src==='sb'||i.src==='sbx'?'Sound Bites '+i.t:i.t;t=t.replace(/\([^)]*\)/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim();if(t.length>60)t=t.slice(0,60).replace(/\s+\S*$/,'');return [d,i.num,t,String(i.cp)+' CPEU'].filter(Boolean).join(' ')+'.pdf'};
+const checks=i=>[['Activity title',titleOf(i)],['Activity provider',provOf(i)],['Ethics/HE box',i.eth?'Ticked ('+i.eth+')':'Unticked']];
+const fname=i=>{const d=S.dates[i.id]||'YYYY-MM-DD';let t=i.src==='sb'||i.src==='sbx'?'Sound Bites '+i.t.split(':')[0]:i.t;t=t.replace(/\([^)]*\)/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim();if(t.length>32)t=t.slice(0,32).replace(/\s+\S*$/,'');return [i.num,t,d].filter(Boolean).join(' ')+'.pdf'};
 const links=i=>i.src==='feat'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Sign up (interest form)</a>`:i.src==='sb'?(i.id==='sb258'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen: part 1 (258)</a><a class="ghost" href="https://open.spotify.com/episode/1uGjCeA4z1PkQYu7dqgzSn" target="_blank" rel="noopener">Listen: part 2 (259)</a>`:`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen on Spotify</a>`)+`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:i.src==='mine'||!i.a?'':`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">${i.q?'Open course':'Open course + quiz'}</a>`+(i.q?`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:'');
 function body(i){
   const howto=i.src==='feat'?'<p class="how1">Fill in the interest form on the course page. The Mast Cell Disease Society emails you how to register, and whether there\u2019s a cost. Then watch the videos and do the pre-test and post-test.</p>':i.src==='anhi'?'<p class="how1">Free ANHI account (pick Dietitian). Watch, then take the quiz at the end of the course.</p>':i.src==='sb'?'<p class="how1">No account needed. Listen, take the quiz, download the certificate.</p>':i.src==='sbx'?'<p class="how1">No account needed. Find it on the Sound Bites free CEUs page, listen, take the quiz.</p>':i.src==='cdr'?(i.q?'<p class="how1">Read or watch, then take the quiz for your certificate.</p>':'<p class="how1">May need a free account. Quiz is at the end of the course.</p>'):'';
   if(!S.done[i.id])return `<div class="links">${links(i)}</div>${howto}${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
   return `<div class="links">${links(i)}</div>
   <label class="step"><input type="checkbox" data-k="cert" data-id="${esc(i.id)}" ${S.cert[i.id]?'checked':''}> Certificate saved in my CDR Certificates folder</label>
-  ${S.cert[i.id]?'':`<div class="f fn"><span>File name</span><span>${esc(fname(i))}</span><button class="cb" type="button" data-copy="${esc(fname(i))}">Copy</button></div>`}
+  ${S.cert[i.id]?'':`<div class="f fn"><span>File name</span><span>${i.num&&fname(i).startsWith(i.num)?'<b>'+esc(i.num)+'</b>'+esc(fname(i).slice(i.num.length)):esc(fname(i))}</span><button class="cb" type="button" data-copy="${esc(fname(i))}">Copy</button></div>`}
   <label class="step"><input type="checkbox" data-k="logged" data-id="${esc(i.id)}" ${S.logged[i.id]?'checked':''}> Logged in myCDR</label>
   ${S.logged[i.id]?'':`<div class="entry"><b>Fill in myCDR · Add an Activity</b>
-    <div class="f"><span>Date finished</span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished"><span></span></div>
+    ${i.num?`<div class="f anum"><span>CDR activity #</span><span>${esc(i.num)}</span><button class="cb" type="button" data-copy="${esc(i.num)}">Copy</button></div>`:''}
+    <div class="f"><span>Date finished<small class="dh">set when you ticked it done</small></span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished"><span></span></div>
     ${fields(i).map(([k,v,c])=>`<div class="f"><span>${k}</span><span>${esc(v||'—')}</span>${v&&c?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}
     ${i.src==='mine'?'':`<p class="lab mnote">myCDR usually fills these in for prior-approved courses (its wording may differ a little). Check they match:</p>
-    ${checks(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v)}</span>${k==='CDR activity #'?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}`}</div>`}
+    ${checks(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v)}</span><span></span></div>`).join('')}`}</div>`}
   ${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
 }
 const WEB=['Nestle Health Science','Becky Dorner & Associates','Dietitian Connection','Bobbie','Oldways','National Pork Board','Kendamil','National Dairy Council'];
