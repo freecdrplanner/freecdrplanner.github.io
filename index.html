@@ -1039,7 +1039,7 @@ function plan(items,goal){
 const PROVF={'Sound Bites':'Melissa Joy Dobbins, Sound Bites, Inc.','Abbott (ANHI)':'Abbott Nutrition Health Institute'};
 const acct=i=>/^sb/.test(i.src)?'No account needed':i.src==='anhi'?'Free account needed':i.src==='mine'?'':'May need a free account';
 const gsearch=i=>'https://www.google.com/search?q='+encodeURIComponent('"'+i.t+'" '+(i.prov||'')+' CPEU');
-const usd=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return (+m)+'/'+(+dd)+'/'+y};
+const usd=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return m.padStart(2,'0')+'/'+dd.padStart(2,'0')+'/'+y};
 const MK={'Journal article':'200 Professional Reading','Webinar':'172 or 173 (live) · 175 if recorded. Check the certificate','Conference':'172 or 173. Check the certificate'};
 const typeOf=i=>i.src==='mine'?(MK[i.kind]||'As on your certificate'):'741 CDR CPEU Prior Approved Enduring'+(i.src==='sb'||i.src==='sbx'?' (older cycles may show 700 Self-study Audio-based)':' (older cycles may show a 700s self-study type)');
 const titleOf=i=>i.src==='sb'?'Sound Bites Podcast Episode '+i.t:i.t;
@@ -1053,7 +1053,7 @@ function body(i){
   const howto=i.src==='feat'?'<p class="how1">Fill in the interest form on the course page. The Mast Cell Disease Society emails you how to register, and whether there\u2019s a cost. Then watch the videos and do the pre-test and post-test.</p>':i.src==='anhi'?'<p class="how1">Free ANHI account (pick Dietitian). Watch, then take the quiz at the end of the course.</p>':i.src==='sb'?'<p class="how1">No account needed. Listen, take the quiz, download the certificate.</p>':i.src==='sbx'?'<p class="how1">No account needed. Find it on the Sound Bites free CEUs page, listen, take the quiz.</p>':i.src==='cdr'?(i.q?'<p class="how1">Read or watch, then take the quiz for your certificate.</p>':'<p class="how1">May need a free account. Quiz is at the end of the course.</p>'):'';
   if(!S.done[i.id])return `<div class="links">${links(i)}</div>${howto}${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
   return `<div class="links">${links(i)}</div>
-  <label class="step"><input type="checkbox" data-k="cert" data-id="${esc(i.id)}" ${S.cert[i.id]?'checked':''}> Certificate saved in my CDR Certificates folder</label>
+  <label class="step"><input type="checkbox" data-k="cert" data-id="${esc(i.id)}" ${S.cert[i.id]?'checked':''}> Certificate saved in your PC’s myCDR certificates folder</label>
   ${S.cert[i.id]?'':`<div class="f fn"><span>File name</span><span>${i.num&&fname(i).startsWith(i.num)?'<b>'+esc(i.num)+'</b>'+esc(fname(i).slice(i.num.length)):esc(fname(i))}</span><button class="cb" type="button" data-copy="${esc(fname(i))}">Copy</button></div>`}
   <label class="step"><input type="checkbox" data-k="logged" data-id="${esc(i.id)}" ${S.logged[i.id]?'checked':''}> Logged in myCDR</label>
   ${S.logged[i.id]?'':`<div class="entry"><b>Fill in myCDR · Add an Activity</b>
