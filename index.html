@@ -1032,7 +1032,7 @@ function plan(items,goal){
   live.filter(i=>!ids.has(i.id)).sort((a,b)=>score(b)-score(a)||(a.exp||'9').localeCompare(b.exp||'9')).forEach(i=>{if(sum<goal)add(i)});
   return {ids,sum};
 }
-const PROVF={'Sound Bites':'Sound Bites Inc.','Abbott (ANHI)':'Abbott Nutrition Health Institute'};
+const PROVF={'Sound Bites':'Melissa Joy Dobbins, Sound Bites, Inc.','Abbott (ANHI)':'Abbott Nutrition Health Institute'};
 const acct=i=>/^sb/.test(i.src)?'No account needed':i.src==='anhi'?'Free account needed':i.src==='mine'?'':'May need a free account';
 const gsearch=i=>'https://www.google.com/search?q='+encodeURIComponent('"'+i.t+'" '+(i.prov||'')+' CPEU');
 const usd=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return (+m)+'/'+(+dd)+'/'+y};
