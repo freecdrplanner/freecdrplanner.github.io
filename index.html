@@ -146,7 +146,7 @@ main{padding:16px 0 48px}
 .step input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
 .entry{margin:8px 0 4px;background:var(--soft);padding:8px 12px;border-left:4px solid var(--red)}
 .entry b{font-size:13px}
-.entry .chk{margin:10px 0 2px;font-size:13px}
+.entry .mnote{margin:10px 0 2px;font-size:13px}
 .fn{margin:2px 0 6px;border-top:0}
 .fn span:nth-child(2){word-break:break-word;font-size:13px}
 .f{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:14px;border-top:1px solid var(--line)}
@@ -1054,7 +1054,7 @@ function body(i){
   ${S.logged[i.id]?'':`<div class="entry"><b>Fill in myCDR · Add an Activity</b>
     <div class="f"><span>Date finished</span><input type="date" data-date="${esc(i.id)}" value="${esc(S.dates[i.id]||'')}" aria-label="Date finished"><span></span></div>
     ${fields(i).map(([k,v,c])=>`<div class="f"><span>${k}</span><span>${esc(v||'—')}</span>${v&&c?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}
-    ${i.src==='mine'?'':`<p class="lab chk">myCDR usually fills in the title, provider, CPEUs and ethics box for prior-approved courses. Check these match:</p>
+    ${i.src==='mine'?'':`<p class="lab mnote">myCDR usually fills in the title, provider, CPEUs and ethics box for prior-approved courses. Check these match:</p>
     ${checks(i).map(([k,v])=>`<div class="f"><span>${k}</span><span>${esc(v)}</span>${k==='CDR activity #'?`<button class="cb" type="button" data-copy="${esc(v)}">Copy</button>`:'<span></span>'}</div>`).join('')}`}</div>`}
   ${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
 }
