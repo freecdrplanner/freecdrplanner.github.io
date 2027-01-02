@@ -1044,7 +1044,7 @@ const MK={'Journal article':'200 Professional Reading','Webinar':'172 or 173 (li
 const typeOf=i=>i.src==='mine'?(MK[i.kind]||'As on your certificate'):'741 CDR CPEU Prior Approved Enduring'+(i.src==='sb'||i.src==='sbx'?' (older cycles may show 700 Self-study Audio-based)':' (older cycles may show a 700s self-study type)');
 const titleOf=i=>i.src==='sb'?'Sound Bites Podcast Episode '+i.t:i.t;
 const provOf=i=>i.src==='mine'?(i.kind==='Journal article'?'The journal\u2019s name':'As on certificate'):PROVF[i.prov]||i.prov;
-const fields=i=>i.src==='mine'?[['Activity type',typeOf(i),0],['Title',titleOf(i),1],['Provider',provOf(i),0],['CPE units',String(i.cp),1],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked',0]]:[['Activity type',typeOf(i),0],['CPE units',String(i.cp),1]];
+const fields=i=>i.src==='mine'?[['Activity type',typeOf(i),0],['Title',titleOf(i),1],['Provider',provOf(i),0],['CPE units',String(i.cp),1],['Ethics/HE box',i.eth?'Tick it ('+i.eth+')':'Leave unticked',0]]:[['Activity type',typeOf(i),0],['CPE units',String(i.cp),0]];
 const checks=i=>[['Activity title',titleOf(i)],['Activity provider',provOf(i)],['Ethics/HE box',i.eth?'Ticked ('+i.eth+')':'Unticked']];
 const fclean=(x,n)=>{x=(x||'').replace(/\([^)]*\)/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();if(n&&x.length>n)x=x.slice(0,n).replace(/\s+\S*$/,'');return x.replace(/ /g,'-')};
 const fname=i=>{const d=S.dates[i.id]?S.dates[i.id].split('-').reverse().join('.'):'DD.MM.YYYY';return [i.num,fclean(i.prov),fclean(i.t,44),d].filter(Boolean).join('_')+'.pdf'};
