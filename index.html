@@ -362,6 +362,8 @@ main .srch .ehbtn[aria-pressed=true]{background:var(--act);color:var(--acttx)}
 .rh>.cp{color:var(--navy);grid-area:1/1;text-align:center;font-size:32px;line-height:1;letter-spacing:-.04em}
 .cp::after{content:'CPEU';display:block;font-size:12px;font-weight:600;letter-spacing:0;line-height:1.4}
 .rh>.chk{grid-column:1;justify-self:center;accent-color:var(--navy);color-scheme:light}
+.rh>.chkw{grid-column:1;justify-self:center;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;color:var(--navy);cursor:pointer;line-height:1.1}
+.chkw .chk{margin:4px 9px 2px;accent-color:var(--navy);color-scheme:light}
 .rh>.add{grid-column:3}.rh>.tog{grid-column:2;justify-self:start}
 .t{font-size:16px;line-height:1.25}.meta{margin-top:4px}
 .tog{width:auto;padding:0 14px;font-size:14px;font-weight:600;color:var(--ink)}.tog::before{content:'Details '}.tog[aria-expanded=true]{transform:none}
@@ -1051,7 +1053,7 @@ const fname=i=>{const d=S.dates[i.id]?S.dates[i.id].split('-').reverse().join('.
 const links=i=>i.src==='feat'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Sign up (interest form)</a>`:i.src==='sb'?(i.id==='sb258'?`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen: part 1 (258)</a><a class="ghost" href="https://open.spotify.com/episode/1uGjCeA4z1PkQYu7dqgzSn" target="_blank" rel="noopener">Listen: part 2 (259)</a>`:`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">Listen on Spotify</a>`)+`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:i.src==='mine'||!i.a?'':`<a class="ghost" href="${i.a}" target="_blank" rel="noopener">${i.q?'Open course':'Open course + quiz'}</a>`+(i.q?`<a class="ghost" href="${i.q}" target="_blank" rel="noopener">Take quiz</a>`:'');
 function body(i){
   const howto=i.src==='feat'?'<p class="how1">Fill in the interest form on the course page. The Mast Cell Disease Society emails you how to register, and whether there\u2019s a cost. Then watch the videos and do the pre-test and post-test.</p>':i.src==='anhi'?'<p class="how1">Free ANHI account (pick Dietitian). Watch, then take the quiz at the end of the course.</p>':i.src==='sb'?'<p class="how1">No account needed. Listen, take the quiz, download the certificate.</p>':i.src==='sbx'?'<p class="how1">No account needed. Find it on the Sound Bites free CEUs page, listen, take the quiz.</p>':i.src==='cdr'?(i.q?'<p class="how1">Read or watch, then take the quiz for your certificate.</p>':'<p class="how1">May need a free account. Quiz is at the end of the course.</p>'):'';
-  if(!S.done[i.id])return `<div class="links">${links(i)}</div>${howto}${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
+  if(!S.done[i.id])return `<div class="links">${links(i)}</div>${howto}<p class="how1">Tick Done when you finish. Your myCDR details and certificate file name will show up here.</p>${i.src==='mine'?`<button class="del" data-del="${esc(i.id)}">Remove</button>`:''}`;
   return `<div class="links">${links(i)}</div>
   <label class="step"><input type="checkbox" data-k="cert" data-id="${esc(i.id)}" ${S.cert[i.id]?'checked':''}> Certificate saved in a personal folder (in case of audit)</label>
   ${S.cert[i.id]?'':`<div class="f fn"><span>File name</span><span>${i.num&&fname(i).startsWith(i.num)?'<b>'+esc(i.num)+'</b>'+esc(fname(i).slice(i.num.length)):esc(fname(i))}</span><button class="cb" type="button" data-copy="${esc(fname(i))}">Copy</button></div>`}
@@ -1116,7 +1118,7 @@ function render(){
     const whoF=FEATIDS.includes(i.id)&&i.src!=='feat'?'<span class="tag">★ Featured</span> · '+who:who;
     const meta=[status,i.eth?`<span class="tag">${esc(i.eth)}</span>`:'',whoF,i.exp?(expd?'<span class="tag">Expired</span>':'until '+fmt(i.exp)):''].filter(Boolean).join(' · ');
     return `<li class="row${i.eth?' iseth':''}${S.done[i.id]?' isdone':''}${FEATIDS.includes(i.id)&&showFeat?' isfeat':''}"><div class="rh">
-      <input type="checkbox" class="chk" data-k="done" data-id="${esc(i.id)}" ${S.done[i.id]?'checked':''} aria-label="Done: ${esc(i.t)}">
+      <label class="chkw"><input type="checkbox" class="chk" data-k="done" data-id="${esc(i.id)}" ${S.done[i.id]?'checked':''} aria-label="Done: ${esc(i.t)}"><span aria-hidden="true">Done</span></label>
       <div data-tg="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.t)}</div><div class="meta">${meta}</div></div>
       <div class="cp">${i.cp}</div>
       ${S.done[i.id]||i.src==='mine'?'<span></span>':`<button class="add" type="button" data-add="${esc(i.id)}" aria-pressed="${!!S.todo[i.id]}">${S.todo[i.id]?(S.show==='todo'?'Remove':'✓ Added'):'+ Add'}</button>`}
