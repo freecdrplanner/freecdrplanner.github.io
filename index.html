@@ -262,7 +262,7 @@ main{padding:16px 0 48px}
   </div>
   <div class="card">
     <h2>Where the courses come from</h2>
-    <p>The courses are offered by 14 providers, including Sound Bites, Abbott Nutrition Health Institute, Nestlé Health Science, Dietitians on Demand, Dietitian Connection, Becky Dorner &amp; Associates, Bobbie, Oldways and Soy Connection.</p>
+    <p>The courses are offered by 22 providers, including Sound Bites, Abbott Nutrition Health Institute, Nestlé Health Science, Dietitians on Demand, Dietitian Connection, Becky Dorner &amp; Associates, Bobbie, Oldways and Soy Connection.</p>
     <p>They’re gathered from the Commission on Dietetic Registration’s official <a href="https://www.cdrnet.org/free-cpe-resources" target="_blank" rel="noopener">Free CPE Resources list</a>, the Sound Bites free CEU page and the Abbott Nutrition Health Institute catalog. Links are checked every month. Every course is free, and expired courses are hidden automatically.</p>
   </div>
 </section>
@@ -466,9 +466,10 @@ const C=[
  ['an39','anhi','Programming the Infant Microbiome',1,'','',ANHI,''],
  ['an40','anhi','Assessment Skills Update: 3rd Generation Fenton Growth Chart',0.5,'','',ANHI,'']
 ];
-const CDRP=['Abbott (ANHI)','Alissa Rumsey','All Dietitians','Becky Dorner & Associates','Bobbie','Commission on Dietetic Registration','Dietitian 360','Dietitian Connection','Dietitians on Demand','Flora Food Group USA','Grain Foods Research Institute','Helm Publishing','Julie Cunningham Nutrition','Katie Ferraro','Kendamil','Sound Bites','National Dairy Council','National Pork Board','Nestle Health Science','NutriScape.NET','Oldways','Ohio Department of Health','Soy Connection','The Solution Foundation','Tiffany Bruno','Wellness Roots Foundation'];
+const CDRP=['Abbott (ANHI)','Alissa Rumsey','All Dietitians','Becky Dorner & Associates','Bobbie','Commission on Dietetic Registration','Dietitian 360','Dietitian Connection','Dietitians on Demand','Flora Food Group USA','Grain Foods Research Institute','Helm Publishing','Julie Cunningham Nutrition','Katie Ferraro','Kendamil','Sound Bites','National Dairy Council','National Pork Board','Nestle Health Science','NutriScape.NET','Oldways','Ohio Department of Health','Soy Connection','The Solution Foundation','Tiffany Bruno','Wellness Roots Foundation','Weight Inclusive Toolkit Initiative'];
 const PLINK={'Abbott (ANHI)':ANHI,'Sound Bites':'https://soundbitesrd.com/sound-bites-podcast-free-ceus/','Dietitian Connection':'https://dietitianconnection.com/product-category/webinars/free-webinars/'};
-const ANHIRAW=`the story behind the label understanding nutriti|23E6C41706F6489BBE26B97ABFE378CC
+const ANHIRAW=`practical applications providing culturally rele|FD8AE354CA1E4ABFB37B35611790E041
+the story behind the label understanding nutriti|23E6C41706F6489BBE26B97ABFE378CC
 micronutrients in pediatric mental health care c|6E3149F208374B3FA4F2AD48A688A717
 oral rehydration therapy for children with acute|A9900DB246FA43C4A0C77D8DF43BAC26
 early and often pairing early enteral nutrition|7C44AACF5DC94CBC895321962B5CD4AC
@@ -664,7 +665,11 @@ const anhiURL=t=>{const n=nrm(t),k=n.slice(0,48).trim(),pm=n.match(/(?:part|modu
   let id=ANHIMAP[k+'#'+pt]||ANHIMAP[k];
   if(!id){const pre=nrm(t.split(':')[0]);if(pre.length>=12){const ks=Object.keys(ANHIMAP).filter(x=>x.startsWith(pre)||pre.startsWith(x.replace(/#\d$/,'')));if(ks.length===1)id=ANHIMAP[ks[0]]}}
   return id?'https://www.anhi.org/education/course-catalog/course/'+id:''};
-const CDRRAW=`182542|0|0.5|20270412||Nutrition & Wounds: Implementing an Evidence-Based Plan of Care
+const CDRRAW=`185355|0|1|20270924|H|Practical Applications: Providing Culturally Relevant, Person-Centered Diabetes Care
+190811|5|1|20281125||Interprofessional Continuing Education and the CDR-Credentialed Nutrition and Dietetics Practitioner
+193231|22|1|20290612||Vol 34.3 – From Science to Application: Translating Protein Quality into Practical Guidance
+194105|26|1.25|20290901|H|Foundational Skills for Weight Inclusive Educators
+182542|0|0.5|20270412||Nutrition & Wounds: Implementing an Evidence-Based Plan of Care
 182477|0|1|20270410||Nutrition Care for Pressure Injuries: Guidelines to Optimize Outcomes
 192727|0|1.25|20290428||Skin Integrity in Action: Hands-on Pressure Relief and Nutrition-Focused Teamwork
 192730|0|1.25|20290428||Skin in the Game: A Hands-on Demonstration to Identify Pressure Injury and Risk in Diverse Skin Tones
@@ -994,9 +999,10 @@ const DIRECT={
 188015:[OLD+'whole-grain-milling-future-nutrition-security/'],187915:[OLD+'biodiversity-in-the-mediterranean-diet-exploring-the-impact-of-naturally-gluten-free-whole-grains/'],187911:[OLD+'understanding-whole-grain-food-processing-and-the-limitations-of-the-nova-classification-system/'],187789:[OLD+'leveraging-whole-grains-to-reduce-healthcare-spending/'],185109:[OLD+'meeting-dietary-fiber-recommendations-in-a-latin-american-heritage-diet/'],
 189720:['https://pork.org/?p=11653'],187360:['https://pork.org/?p=10887'],190735:['https://www.usdairy.com/news-articles/webinar-the-dairy-matrix-fat-function-and-health'],
 188697:['https://hcp.kendamil.com/pages/webinar-nutrition-supplements'],189629:['https://hcp.kendamil.com/pages/webinar-toddler-transitions'],
-186627:['https://alissa-rumsey-e-courses.thinkific.com/courses/Insurance-Credentialing-101'],181491:['https://helmpublishing.com/pages/free-resources']};
+186627:['https://alissa-rumsey-e-courses.thinkific.com/courses/Insurance-Credentialing-101'],181491:['https://helmpublishing.com/pages/free-resources'],
+184982:['https://alissa-rumsey-e-courses.thinkific.com/courses/how-to-start-a-nutrition-private-practice'],191683:['https://alissa-rumsey-e-courses.thinkific.com/courses/client-retention'],189738:[NMH+'understanding-the-role-of-dietary-protein-in-healthy-aging-clinical-and-non-clinical-aspects'],183674:[NMH+'malnutrition-sarcopenia-frailty-practical-applications-to-improving-patient-care'],190993:[NMH+'critical-care-nutrition-where-do-we-stand-and-what-should-we-do-a-follow-up-adult-case-discussion-with-beth-taylor'],193049:[NMH+'nutrition-and-lifestyle-supportive-care-for-the-management-of-obesity-with-glp-1-therapies-expert-consensus-recommendations'],193172:[NMH+'beyond-the-algorithm-using-ai-to-enhance-nutrition-care'],191884:[DCN+'beyond-fodmaps-personalized-strategies-for-long-term-ibs-management/'],190693:['https://www.train.org/odh/course/1137247/details'],188620:['https://www.train.org/odh/course/1129783/details'],187105:['https://www.train.org/odh/course/1127834/details'],187132:['https://www.train.org/odh/course/1131005/details'],181695:['https://www.usdairy.com/news-articles/culinary-nutrition-for-heart-health'],193020:['https://www.usdairy.com/news-articles/webinar-navigating-dairy-foods-in-the-2025-2030-dietary-guidelines'],187387:['https://wellnessrootsfoundation.org/ceu-hormones-eating-disorders/'],188056:['https://courses.kidsandmilk.org/products/courses/kids-and-dairy-symptoms'],190278:['https://www.florafoodgroup.com/health-and-nutrition-science-hub/webinar-facts-on-fats'],193697:['https://juliecunningham.thrivecart.com/ethics-in-private-practice/'],193607:['https://juliecunningham.thrivecart.com/health-equity-in-nutrition-practice/'],183807:['https://www.dietitian360.com/professional-ethics-for-everyone'],190811:['https://www.cdrnet.org/interprofessional-continuing-education-and-the-cdr-credentialed-nutrition-and-dietetics-practitioner'],193231:[SOY+'newsletter/vol-34-no-3',SOY+'quiz/vol-34-no-3'],194105:['https://docs.google.com/document/d/1RWpgUGplMzv7b_bJNTEVvuRKcjGIrHdE/edit']};
 const LINKFIX={an5:'https://www.anhi.org/education/course-catalog/series/skin-integrity-series',c186798_64:'https://www.anhi.org/education/course-catalog/course/1646083ABDD6422BACC7FEBFDEC012680',c181817_142:'https://www.anhi.org/education/course-catalog/course/103741EB901241929C4B42C4028CC4730'};
-const PROVFIX={189629:'Kendamil',181491:'Helm Publishing'};
+const PROVFIX={193172:'Nestle Health Science',193020:'National Dairy Council',190278:'Flora Food Group USA',193697:'Julie Cunningham Nutrition',193607:'Julie Cunningham Nutrition',189629:'Kendamil',181491:'Helm Publishing'};
 const SBNUM={sb275:'185904',sb258:'182411',sb260:'183256',sb269:'185471',sb281:'187206',sb286:'188572',sb287:'188688',sb298:'190522',sb299:'190523',sb300:'190785',sb301:'190617',sb305:'191946',sb306:'191546'};
 const TOP={diabetes:'Diabetes & weight',gut:'Gut health',peds:'Kids & pregnancy',onc:'Cancer care',clin:'Hospital & clinical',aging:'Healthy aging',plant:'Plant-based & sports',foods:'Foods & labels',biz:'Business & career',ethics:'Ethics & equity'};
 const TAG={sb275:'onc foods',sb258:'foods',sb260:'plant',sb269:'plant',sb276:'peds',sb281:'foods',sb286:'diabetes',sb287:'gut',sb298:'gut',sb299:'diabetes',sb300:'diabetes',sb301:'peds',sb305:'foods',sb306:'foods',sb317:'foods',sb319:'gut foods',an1:'clin',an2:'peds',an3:'diabetes',an4:'peds diabetes',an5:'clin',an6:'clin',an7:'clin',an8:'onc',an9:'onc',an10:'aging onc diabetes',an11:'peds',an12:'foods',an13:'peds',an14:'clin',an15:'clin',an16:'aging',an17:'peds',an18:'clin',an19:'peds',an20:'peds',an21:'clin',an22:'diabetes aging',an23:'diabetes',an24:'clin',an25:'clin',an26:'clin',an27:'clin',an28:'onc aging',an29:'aging',an30:'peds',an31:'gut',an32:'peds',an33:'peds',an34:'peds',an35:'gut peds',an36:'diabetes',an37:'gut',an38:'',an39:'peds gut',an40:'peds',tms1:'clin gut'};
